@@ -1,0 +1,1613 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SKALE INFORMATICS</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/pyodide/v0.26.1/full/pyodide.js"></script>
+    
+    <!-- CodeMirror for VS Code-like Editor -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/theme/dracula.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/python/python.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/xml/xml.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/javascript/javascript.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/css/css.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.13/mode/htmlmixed/htmlmixed.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        navy: {
+                            50: '#F0F4F8',
+                            100: '#D9E2EC',
+                            200: '#BCCCDC',
+                            300: '#9FB3C8',
+                            400: '#829AB1',
+                            500: '#627D98',
+                            600: '#486581',
+                            700: '#334E68',
+                            800: '#12294A',
+                            900: '#0A182E',
+                        },
+                        sand: '#FDFBF7'
+                    },
+                    fontFamily: {
+                        sans: ['Helvetica', 'Arial', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #F8FAFC; }
+        ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+        
+        @keyframes marquee {
+            0% { transform: translateX(0%); }
+            100% { transform: translateX(-50%); }
+        }
+        .animate-marquee {
+            display: flex;
+            width: 200%;
+            animation: marquee 25s linear infinite;
+        }
+        .animate-marquee:hover { animation-play-state: paused; }
+
+        /* Custom CodeMirror Styling */
+        .CodeMirror {
+            height: 100% !important;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 14px;
+            background-color: transparent !important;
+        }
+        .cm-s-dracula.CodeMirror { background-color: #0F172A !important; }
+        .CodeMirror-gutters {
+            background-color: #0F172A !important;
+            border-right: 1px solid #1E293B !important;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col antialiased selection:bg-navy-200 overflow-x-hidden">
+
+    <header class="sticky top-0 z-40 bg-navy-800 border-b border-navy-900 text-white shadow-md backdrop-blur-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <img src="https://skaleacademy.matrixsync.app/aset/logo.webp" 
+                     alt="SKALE Logo" 
+                     class="w-10 h-10 object-contain rounded-xl shadow-inner bg-white/10 p-1" 
+                     onerror="this.onerror=null; this.src='https://placehold.co/40x40/12294A/ffffff?text=SKALE'">
+                <div>
+                    <h1 class="text-base font-bold text-white tracking-tight sm:text-lg">SKALE INFORMATICS</h1>
+                    <p class="text-[10px] sm:text-xs text-navy-200 font-medium">Program Privat 1-on-1 • Akselerasi Pemula</p>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-4">
+                <div class="hidden md:flex flex-col items-end text-xs text-navy-200">
+                    <span>Progress Belajar Anda</span>
+                    <span id="global-progress" class="font-bold text-white">0% Selesai (0/32 Pertemuan)</span>
+                </div>
+                <button onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-lg text-navy-100 hover:bg-navy-700 transition-colors" aria-label="Toggle Menu">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex flex-col lg:flex-row gap-8 relative">
+        <aside id="sidebar" class="fixed inset-y-0 left-0 w-80 bg-white border-r border-slate-200 p-6 z-50 transform -translate-x-full transition-transform duration-300 lg:static lg:translate-x-0 lg:w-72 lg:p-0 lg:border-r-0 lg:bg-transparent lg:z-auto shrink-0 flex flex-col gap-4">
+            <div class="flex items-center justify-between lg:hidden pb-4 border-b border-slate-200">
+                <h2 class="text-lg font-bold text-navy-800">Daftar Pertemuan</h2>
+                <button onclick="toggleMobileSidebar()" class="p-2 rounded-lg hover:bg-slate-100 text-slate-500">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+            
+            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/60 shadow-sm flex flex-col gap-4 max-h-[85vh] overflow-y-auto">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Silabus Mentoring</h3>
+                    <span class="text-[10px] bg-emerald-50 text-emerald-700 font-semibold px-2 py-0.5 rounded-full border border-emerald-100">4 Bulan</span>
+                </div>
+                <nav id="sidebar-nav" class="flex flex-col gap-6"></nav>
+            </div>
+        </aside>
+
+        <div id="sidebar-overlay" onclick="toggleMobileSidebar()" class="fixed inset-0 bg-slate-900/40 z-40 hidden lg:hidden backdrop-blur-sm"></div>
+
+        <main class="flex-1 min-0">
+            <article id="session-container" class="space-y-6 sm:space-y-8"></article>
+        </main>
+    </div>
+
+    <section class="relative w-full overflow-hidden bg-navy-800 text-white py-3 sm:py-4 border-y border-navy-900 shadow-md transform rotate-[-0.5deg]">
+        <div class="animate-marquee whitespace-nowrap flex items-center font-bold tracking-widest text-[10px] sm:text-xs uppercase select-none">
+            <div class="flex shrink-0 gap-6 sm:gap-8 items-center px-4">
+                <span>LOGIKA KOMPUTASI</span> <span class="text-navy-400">•</span>
+                <span>PEMROGRAMAN PYTHON</span> <span class="text-navy-400">•</span>
+                <span>DASAR WEB DEVELOPMENT</span> <span class="text-navy-400">•</span>
+                <span>UI/UX DESIGN</span> <span class="text-navy-400">•</span>
+                <span>CYBERSECURITY</span> <span class="text-navy-400">•</span>
+                <span>SKALE INFORMATICS</span> <span class="text-navy-400">•</span>
+            </div>
+            <div class="flex shrink-0 gap-6 sm:gap-8 items-center px-4">
+                <span>LOGIKA KOMPUTASI</span> <span class="text-navy-400">•</span>
+                <span>PEMROGRAMAN PYTHON</span> <span class="text-navy-400">•</span>
+                <span>DASAR WEB DEVELOPMENT</span> <span class="text-navy-400">•</span>
+                <span>UI/UX DESIGN</span> <span class="text-navy-400">•</span>
+                <span>CYBERSECURITY</span> <span class="text-navy-400">•</span>
+                <span>SKALE INFORMATICS</span> <span class="text-navy-400">•</span>
+            </div>
+        </div>
+    </section>
+
+    <footer class="bg-white border-t border-slate-200 py-8 text-center text-sm text-slate-500">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="text-left">
+                <p class="font-bold text-navy-800">SKALE INFORMATICS</p>
+                <p class="text-xs text-slate-400 mt-1">Sistem mentoring personal berskala industri dari dasar menuju handal.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        const TOTAL_SESSIONS = 32;
+        window.cmEditors = {}; // Global store for CodeMirror instances
+
+        const SESSIONS_DATA = [
+            // BULAN 1 - FONDASI (1-8)
+            {
+                id: 1, type: "python", phase: "Fase 1: Fondasi Logika & Python Dasar", title: "Kickoff & Computational Thinking", duration: "60 Menit",
+                objectives: [
+                    "Memahami cara berpikir komputasional dalam memecahkan masalah sehari-hari.",
+                    "Mengerti konsep dasar pemrograman dan cara komputer mengeksekusi perintah.",
+                    "Mampu menggunakan logika Boolean (AND, OR, NOT) untuk membuat keputusan."
+                ],
+                definitions: [
+                    { term: "Computational Thinking", desc: "Cara berpikir terstruktur untuk memecahkan masalah rumit dengan membaginya jadi langkah-langkah sederhana yang bisa dijalankan komputer." },
+                    { term: "Decomposition (Dekomposisi)", desc: "Memecah masalah besar menjadi bagian-bagian kecil agar lebih gampang diselesaikan. Contoh: Mau merakit PC? Pisahkan dulu komponen motherboard, VGA, RAM, dan power supply." },
+                    { term: "Pattern Recognition (Pola)", desc: "Melihat kesamaan atau pola dari masalah yang pernah diselesaikan sebelumnya." },
+                    { term: "Abstraction (Abstraksi)", desc: "Fokus pada informasi penting saja dan mengabaikan detail-detail rumit yang tidak relevan." },
+                    { term: "Algorithm (Algoritma)", desc: "Menyusun instruksi atau langkah sistematis demi menyelesaikan masalah." },
+                    { term: "Pemrograman", desc: "Proses menulis instruksi untuk komputer menggunakan bahasa pemrograman khusus." },
+                    { term: "Python", desc: "Bahasa pemrograman populer yang sangat ramah pemula karena sintaksnya bersih, lugas, dan sangat mirip dengan kalimat bahasa Inggris sehari-hari." },
+                    { term: "Boolean (True/False)", desc: "Tipe data logika dasar yang hanya memiliki dua kemungkinan nilai: Benar (True) atau Salah (False)." },
+                    { term: "AND", desc: "Gerbang logika yang hanya bernilai True jika SEMUA syarat terpenuhi tanpa terkecuali." },
+                    { term: "OR", desc: "Gerbang logika yang bernilai True jika minimal SALAH SATU syarat terpenuhi." },
+                    { term: "NOT", desc: "Gerbang logika pembalik keadaan. Jika asalnya True akan diubah menjadi False, dan sebaliknya." }
+                ],
+                paragraphs: [
+                    "Selamat datang di petualangan informatika Anda! Sebagai pemula total, satu hal pertama yang perlu dipahami adalah: Komputer itu sangat cepat, tapi sangat polos. Mereka tidak memiliki inisiatif sendiri. Mereka hanya mengeksekusi instruksi yang persis seperti yang kita ketikkan.",
+                    "Analogi Resep Robot: Bayangkan Anda menyuruh robot membuat roti selai. Jika Anda berkata 'ambil roti dan oleskan selai', robot bisa langsung mengoleskan selai ke bungkus plastik rotinya! Anda harus memberitahu detail: buka bungkusnya, ambil satu lembar roti, ambil sendok, ambil selai dengan sendok, baru oleskan ke permukaan roti. Itulah esensi pemrograman.",
+                    "Logika Boolean adalah fondasi pengambilan keputusan di komputer. Menggunakan tiga operator utama (and, or, not), kita bisa membuat komputer mengevaluasi skenario logika rumit layaknya lampu lalu lintas: Kapan ia harus hijau, kuning, atau merah."
+                ],
+                code: `hari_libur = True\ncuaca_cerah = False\n\n# Kasus AND: Harus libur DAN cerah untuk bisa keluar\nkeluar_rumah = hari_libur and cuaca_cerah\nprint("Boleh keluar rumah?", keluar_rumah)\n\n# Kasus OR: Dapat diskon jika member OR belanja banyak\ndapat_diskon = False or True\nprint("Dapat diskon?", dapat_diskon)\n\n# Kasus NOT: Bawa payung jika cuaca TIDAK cerah\nbawa_payung = not cuaca_cerah\nprint("Bawa payung?", bawa_payung)`,
+                quizzes: [
+                    { q: "Berapa nilai dari: True and False?", a: "False. Logika AND membutuhkan semua bernilai True agar menghasilkan True." },
+                    { q: "Berapa nilai dari: False or True?", a: "True. Logika OR hanya membutuhkan minimal satu kondisi bernilai True." },
+                    { q: "Berapa nilai dari: not True?", a: "False. Logika NOT berfungsi membalikkan nilai Boolean asal." },
+                    { q: "Saya bisa nonton jika ada uang DAN ada waktu. Jika ada uang tapi tidak ada waktu, apakah saya bisa nonton?", a: "Tidak (False). Karena syarat waktu tidak terpenuhi, sedangkan logika AND mengharuskan kedua syarat terpenuhi sekaligus." }
+                ],
+                homework: [
+                    "Cara Kerja: Pikirkan 5 kondisi sehari-hari Anda (misal: syarat pergi ke mal, syarat dapat nilai bagus). Tulis di kertas dengan logika AND/OR/NOT.",
+                    "Cara Kerja: Buka editor Python di samping, terjemahkan 5 kondisi Anda tadi menjadi variabel (True/False).",
+                    "Cara Kerja: Cetak hasilnya pakai 'print()' dan amati perubahan output ketika nilainya diubah."
+                ]
+            },
+            {
+                id: 2, type: "python", phase: "Fase 1: Fondasi Logika & Python Dasar", title: "Flowchart & Algoritma Sederhana", duration: "60 Menit",
+                objectives: [
+                    "Memahami simbol standar diagram alir (flowchart).",
+                    "Mampu menerjemahkan alur visual flowchart menjadi struktur kode Python If-Else.",
+                    "Mampu mendeteksi logical bug akibat kesalahan urutan pengecekan kondisi."
+                ],
+                definitions: [
+                    { term: "Flowchart", desc: "Diagram visual berbentuk bagan alir yang menggambarkan urutan instruksi dan pengambilan keputusan sebelum ditulis menjadi baris-baris kode." },
+                    { term: "Terminator", desc: "Simbol berbentuk oval di awal dan akhir flowchart yang menandakan dimulainya (Start) atau diakhirinya (End) suatu program." },
+                    { term: "Decision Symbol", desc: "Simbol berbentuk belah ketupat dalam flowchart yang melambangkan titik keputusan. Memiliki satu jalur masuk dan minimal dua jalur keluar (Ya/Tidak)." },
+                    { term: "If-Else", desc: "Sintaks pengkondisian dasar di bahasa pemrograman yang mengizinkan komputer memilih jalan eksekusi yang berbeda tergantung kondisi bernilai True atau False." },
+                    { term: "Elif", desc: "Kependekan dari 'Else If', digunakan saat kita memiliki lebih dari dua kondisi bertingkat yang perlu dicek secara berurutan." },
+                    { term: "Logical Bug", desc: "Kesalahan logika dalam menyusun urutan kode sehingga program tetap berjalan lancar tanpa memunculkan pesan error, namun menghasilkan output yang salah." }
+                ],
+                paragraphs: [
+                    "Menulis kode langsung dari pikiran seringkali membuat pemula kebingungan di tengah jalan. Di sinilah pentingnya Flowchart sebagai blue-print atau peta petunjuk arah sebelum kita menulis kode aslinya.",
+                    "Simbol Flowchart Utama meliputi Oval (Terminator: Mulai/Selesai), Jajar Genjang (Input/Output data), Persegi Panjang (Proses/Kalkulasi), dan Belah Ketupat (Keputusan/Decision).",
+                    "Di Python, alur bercabang dari flowchart diterjemahkan menggunakan blok if, elif, dan else. Perlu diingat bahwa Python sangat sensitif terhadap indentasi (jarak spasi masuk ke dalam)."
+                ],
+                code: `nilai = 75\n\n# 1. Validasi Batasan Data (Letakkan Paling Atas)\nif nilai > 100 or nilai < 0:\n    print("Error: Nilai tidak valid")\n# 2. Pengecekan Kondisi Berjenjang\nelif nilai >= 90:\n    print("Grade A")\nelif nilai >= 80:\n    print("Grade B")\nelif nilai >= 70:\n    print("Grade C")\nelse:\n    print("Grade D")\n\n# Contoh kedua: Validasi syarat naik Roller Coaster\ntinggi_badan = 150\numur = 8\n\nif tinggi_badan >= 120 and umur >= 10:\n    print("STATUS: SILAHKAN MASUK WAHANA")\nelse:\n    print("STATUS: MAAF, DILARANG MASUK WAHANA")`,
+                quizzes: [
+                    { q: "Apa fungsi simbol belah ketupat di flowchart, dan apa padanan sintaksnya di Python?", a: "Simbol Belah Ketupat merepresentasikan 'Decision' (Keputusan), dan di Python ditulis menggunakan 'if-elif-else'." },
+                    { q: "Jika 'nilai = 100' dan pengecekan 'if nilai >= 70' ditaruh paling atas, apa grade yang tercetak?", a: "Program akan mencetak 'Grade C' karena kondisi pertama bernilai True dan Python akan langsung berhenti mencari kondisi berikutnya. Ini adalah logical bug." }
+                ],
+                homework: [
+                    "Cara Kerja: Siapkan kertas dan pulpen. Gambar diagram flowchart sederhana tentang keputusan 'Membeli Kopi'. Apakah uang cukup? Jika ya, beli. Jika tidak, pulang.",
+                    "Cara Kerja: Buka editor Python di samping, terjemahkan alur gambar di kertasmu tadi menjadi baris kode If-Else.",
+                    "Cara Kerja: Ubah nilai variabel uang dan pastikan kode mencetak hasil yang berbeda sesuai kondisi."
+                ]
+            },
+            {
+                id: 3,
+                type: "python",
+                phase: "Fase 1: Fondasi Logika & Python Dasar",
+                title: "VS Code, Terminal, Git/GitHub/Supabase",
+                duration: "60 Menit",
+                objectives: [
+                    "Memahami peta relasi & kegunaan alat kerja (VS Code, Git, GitHub, Supabase) dengan analogi restoran sederhana.",
+                    "Mengerti konsep Domain, Server, dan peranan berkas keamanan .env.",
+                    "Mengetahui cara kerja website (Frontend, Backend, Database) berkomunikasi satu sama lain."
+                ],
+                definitions: [
+                    { term: "VS Code", desc: "Talenan Pemotong: Tempat Anda (koki) meracik bahan, menulis, dan mengedit resep (kode program) secara nyaman." },
+                    { term: "Git", desc: "Kamera CCTV Dapur: Sistem lokal di laptop yang memotret setiap perubahan resep. Jika masakan gosong (error), Anda bisa mundur ke foto resep sebelumnya." },
+                    { term: "GitHub", desc: "Buku Resep Online: Sosial media para koki di internet. Tempat membackup file kode agar aman dan bisa dikerjakan bareng teman secara jarak jauh." },
+                    { term: "Supabase", desc: "Kulkas Dapur: Tempat penyimpanan bahan baku (Database) yang terstruktur rapi, aman, dan dapat diakses aplikasi kapan saja." },
+                    { term: ".env File", desc: "Kunci Brankas Resep Rahasia: Berisi sandi rahasia yang TIDAK BOLEH ikut difoto/diunggah ke publik GitHub karena berbahaya jika dilihat orang lain." },
+                    { term: "Domain & Server", desc: "Domain adalah Papan Nama Jalan yang mudah dicari (seperti facebook.com). Server adalah Bangunan Fisik dapur restoran tempat memasak." },
+                    { term: "Frontend", desc: "Etalase & Pelayan Restoran: Tampilan interaktif, tombol, dan warna yang dilihat langsung oleh pengunjung." },
+                    { term: "Backend", desc: "Dapur Tersembunyi: Bagian belakang layar yang bertugas memasak data secara logis tanpa terlihat oleh pembeli." }
+                ],
+                paragraphs: [
+                    "Saat pertama kali masuk dunia informatika, Anda akan dibombardir dengan istilah asing: VS Code, Git, Terminal, Database, Cloud, Hosting, .env. Wajar banget kalau bingung! Mari kita bayangkan Anda adalah seorang Chef (Koki) yang ingin membuka sebuah Restoran (Website).",
+                    "VS Code adalah talenan tempat kamu bekerja. Git adalah CCTV lokal yang memotret setiap revisi kodinganmu secara periodik. GitHub adalah platform cloud tempat kamu membagikan dan mencadangkan buku resep makanan tersebut secara publik atau privat.",
+                    "Supabase berperan sebagai kulkas besar tempat menyimpan bahan baku transaksi secara rapi. .env adalah berkas kunci gembok kulkas yang ditaruh tersembunyi. Ingat, jangan pernah mengunggah file .env ke GitHub!"
+                ],
+                diagrams: [
+                    {
+                        title: "Alur Kerja Developer (Development Flow)",
+                        nodes: [
+                            { label: "VS Code (Talenan)", desc: "Koki meracik kode di meja kerja" },
+                            { label: "Git (CCTV Lokal)", desc: "Memotret & merekam revisi kode" },
+                            { label: "GitHub (Awan)", desc: "Buku resep disimpan di cloud" },
+                            { label: "Vercel / Hosting", desc: "Makanan disajikan ke publik global" }
+                        ]
+                    },
+                    {
+                        title: "Alur Komunikasi Aplikasi Website",
+                        nodes: [
+                            { label: "Browser (Pembeli)", desc: "User mengetuk tombol web" },
+                            { label: "Domain (Alamat)", desc: "Menunjuk arah jalan ke lokasi" },
+                            { label: "Server (Dapur)", desc: "Memproses request & keamanan .env" },
+                            { label: "Supabase (Kulkas DB)", desc: "Menyimpan data dengan rapi" }
+                        ]
+                    }
+                ],
+                code: `peserta = [\n    {"nama": "Dito", "tinggi": 150, "umur": 8},\n    {"nama": "Sasa", "tinggi": 100, "umur": 12},\n    {"nama": "Rani", "tinggi": 130, "umur": 11},\n    {"nama": "Bimo", "tinggi": 90, "umur": 7},\n]\n\njumlah_lolos = 0\njumlah_ditolak = 0\n\nprint("=== HASIL PENGECEKAN PESERTA WAHANA ===")\n\nfor orang in peserta:\n    nama = orang["nama"]\n    tinggi = orang["tinggi"]\n    umur = orang["umur"]\n\n    print(f"Nama: {nama}, Tinggi: {tinggi}cm, Umur: {umur}th")\n\n    if tinggi >= 120 and umur >= 10:\n        print("Status: SILAHKAN MASUK")\n        jumlah_lolos = jumlah_lolos + 1\n    else:\n        print("Status: DILARANG MASUK")\n        jumlah_ditolak = jumlah_ditolak + 1\n\nprint(f"\\nTotal Lolos: {jumlah_lolos} | Total Ditolak: {jumlah_ditolak}")`,
+                quizzes: [
+                    { q: "Apa perintah terminal untuk membuat folder latihan baru di komputermu?", a: "Perintah 'mkdir [nama_folder]'. Contoh: 'mkdir latihan_skale'." },
+                    { q: "Kenapa kita butuh file .env, dan kenapa file itu HARUS masuk daftar larangan upload (.gitignore)?", a: "Karena .env berisi kredensial rahasia (seperti password database). Jika terunggah ke GitHub, kredensial tersebut bisa dieksploitasi oleh hacker secara bebas." }
+                ],
+                homework: [
+                    "Cara Kerja: Buka github.com di browser. Klik 'Sign Up' untuk membuat akun gratis.",
+                    "Cara Kerja: Buka supabase.com di browser. Daftar menggunakan akun GitHub yang baru saja Anda buat.",
+                    "Cara Kerja: Cari di Google apa fungsi dari file '.gitignore'. Tulis pemahaman singkat Anda di buku catatan.",
+                    "Cara Kerja: Coba modifikasi kode Python di samping (misal: ubah syarat umur dari 10 menjadi 9), lalu klik Jalankan Kode."
+                ]
+            },
+            {
+                id: 4, type: "python", phase: "Fase 1: Fondasi Logika & Python Dasar", title: "Git & GitHub Dasar (Mesin Waktu Kode)", duration: "60 Menit",
+                objectives: [
+                    "Memahami mengapa Version Control (Git) adalah penolong nyawa bagi setiap pengembang.",
+                    "Mampu melakukan siklus perintah dasar Git: init, add, commit, dan push.",
+                    "Mengerti cara menyambungkan Git lokal ke repositori GitHub."
+                ],
+                definitions: [
+                    { term: "Version Control", desc: "Mesin Waktu untuk kode Anda. Memungkinkan Anda memutar waktu ke versi sebelumnya jika Anda membuat kesalahan fatal pada kode saat ini." },
+                    { term: "git init", desc: "Perintah untuk menghidupkan 'CCTV' Git di folder proyek Anda. Cukup dilakukan sekali di awal pembuatan proyek." },
+                    { term: "git add .", desc: "Perintah untuk memasukkan semua file yang berubah ke dalam kotak pengiriman (Staging Area). Tanda titik (.) berarti 'semua file'." },
+                    { term: "git commit -m", desc: "Perintah untuk menyegel kotak pengiriman dan menempelkan catatan (label). Contoh: git commit -m 'Menambahkan tombol login'." },
+                    { term: "git push", desc: "Perintah untuk mengirimkan kotak yang sudah disegel (commit) ke gudang cloud (GitHub)." }
+                ],
+                paragraphs: [
+                    "Pernahkah Anda membuat file dokumen dan menyimpannya sebagai 'Tugas1.docx', lalu besoknya 'Tugas1_Revisi.docx', dan lusa 'Tugas1_FINAL_BANGET.docx'? Git menghilangkan kekacauan itu.",
+                    "Dengan Git, nama file Anda tetap satu. Namun, setiap kali Anda mengetik 'git commit', Git akan mengambil foto (snapshot) kondisi file tersebut. Anda bisa melompat bolak-balik antar foto kapan saja.",
+                    "Analogi pengiriman paket: 'git add' itu memasukkan barang ke dalam kardus. 'git commit' itu menyegel kardus dengan selotip dan menempelkan resi nama barang. 'git push' itu menyerahkan kardusnya ke kurir untuk dikirim ke gudang pusat (GitHub)."
+                ],
+                code: `# Simulasi Terminal Sederhana untuk Perintah Git\n\n# Ini BUKAN kode Python sungguhan, tapi simulasi apa yang akan Anda ketik di terminal/CMD.\nperintah_terminal = "git push"\n\nif perintah_terminal == "git init":\n    print("CCTV Git berhasil dinyalakan di folder ini!")\nelif perintah_terminal == "git add .":\n    print("Semua file perubahan telah dimasukkan ke kotak pengiriman.")\nelif perintah_terminal == "git commit -m 'perbaikan kecil'":\n    print("Kotak disegel dengan label: 'perbaikan kecil'.")\nelif perintah_terminal == "git push":\n    print("Paket berhasil dikirim dan disinkronkan ke GitHub secara online.")\nelse:\n    print(f"Perintah '{perintah_terminal}' dijalankan. Silahkan cek log.")`,
+                quizzes: [
+                    { q: "Apa urutan 3 perintah ajaib untuk mengirim perubahan kode ke GitHub?", a: "1. git add . (masukkan kotak)\n2. git commit -m 'pesan' (segel kotak)\n3. git push (kirim)" },
+                    { q: "Apa perbedaan utama antara Git dan GitHub?", a: "Git adalah program lokal di laptop (mesin CCTV), GitHub adalah website di internet (gudang online) untuk menyimpan data dari Git." }
+                ],
+                homework: [
+                    "Cara Kerja: Buka Terminal di laptop Anda (atau Command Prompt). Ketik 'git --version'. Jika tidak ada, unduh dan instal Git.",
+                    "Cara Kerja: Buat folder baru bernama 'latihan-git', buka di VS Code, lalu jalankan terminal di VS Code.",
+                    "Cara Kerja: Praktekkan 4 langkah: 'git init', buat file hello.py, 'git add .', 'git commit -m \"Pesan pertama\"'."
+                ]
+            },
+            {
+                id: 5, type: "python", phase: "Fase 1: Fondasi Logika & Python Dasar", title: "Intro Figma: Interface & Wireframe Dasar", duration: "60 Menit",
+                objectives: [
+                    "Memahami perbedaan antara wireframe (denah kasar) dan desain akhir (cat/dekorasi).",
+                    "Mengenal antarmuka Figma dan membuat elemen dasar seperti frame, text, dan shapes.",
+                    "Menggunakan akal sehat untuk memposisikan elemen dengan rapi."
+                ],
+                definitions: [
+                    { term: "Figma", desc: "Papan Tulis Digital Online. Tempat desainer dan koki merencanakan bentuk restoran (tampilan aplikasi) sebelum benar-benar dibangun dengan kode." },
+                    { term: "Wireframe", desc: "Denah Kasar atau Kerangka Tulang. Gambaran tata letak elemen (tombol di kiri, teks di kanan) TANPA memikirkan warna, gambar, atau font cantik. Biasanya hanya hitam putih." },
+                    { term: "Frame", desc: "Kanvas utama. Anda bisa memilih ukuran frame seukuran layar HP iPhone, iPad, atau layar Desktop Monitor." },
+                    { term: "Shapes (Bentuk)", desc: "Kotak, lingkaran, garis. Ini adalah batu bata dasar pembuat semua elemen visual di Figma." }
+                ],
+                paragraphs: [
+                    "Sebelum koki memasak hidangan mahal, ia pasti menyiapkan piring dan menata letak sendok garpu. Dalam pembuatan aplikasi, kita merencanakan tata letak ini menggunakan Wireframe.",
+                    "Tujuan utama Wireframe adalah FOKUS PADA FUNGSI, BUKAN WARNA. Jika kita langsung mewarnai, kita akan membuang waktu berdebat 'Lebih bagus warna biru atau merah?', alih-alih memikirkan 'Apakah tombol login ini gampang dipencet jempol?'.",
+                    "Figma adalah alat standar industri untuk hal ini. Ia berjalan langsung di browser dan gratis. Kita akan menggunakan kotak abu-abu sederhana untuk mewakili gambar dan tombol."
+                ],
+                code: `# Simulasi Logika Tata Letak (Wireframe)\n\n# Ini simulasi jika komputer membaca denah Figma kita.\nelemen_layar = [\n    {"tipe": "header", "posisi": "Atas", "warna": "Abu Tua"},\n    {"tipe": "gambar_profil", "posisi": "Tengah", "warna": "Abu Terang"},\n    {"tipe": "tombol_login", "posisi": "Bawah", "warna": "Hitam"}\n]\n\nprint("=== ANALISIS DENAH WIREFRAME ===")\nfor elemen in elemen_layar:\n    print(f"Menggambar {elemen['tipe']} di bagian {elemen['posisi']} (Warna: {elemen['warna']})")\n\nprint("\\nKesimpulan: Wireframe ini belum diwarnai, tujuannya hanya untuk melihat tata letak.")`,
+                quizzes: [
+                    { q: "Mengapa Wireframe biasanya hanya menggunakan warna abu-abu (grayscale)?", a: "Agar tim fokus mendiskusikan tata letak, fungsi, dan ukuran elemen, bukan terdistraksi oleh perdebatan tentang warna." },
+                    { q: "Apa nama kanvas kerja di Figma yang ukurannya bisa disesuaikan dengan layar HP?", a: "Frame." }
+                ],
+                homework: [
+                    "Cara Kerja: Buka figma.com, daftar jika belum. Buat file 'Design File' baru.",
+                    "Cara Kerja: Buat satu 'Frame' ukuran iPhone. Gunakan 'Rectangle' (kotak) untuk menggambar kerangka halaman Login (Kotak untuk foto, kotak untuk nama, kotak untuk tombol).",
+                    "Cara Kerja: Biarkan semuanya berwarna abu-abu/hitam putih."
+                ]
+            },
+            {
+                id: 6, type: "python", phase: "Fase 1: Fondasi Logika & Python Dasar", title: "Prinsip UI/UX Dasar", duration: "60 Menit",
+                objectives: [
+                    "Memahami perbedaan utama antara UI (Tampilan Visual) dan UX (Pengalaman Pengguna).",
+                    "Menerapkan Visual Hierarchy agar mata pengguna membaca informasi sesuai urutan prioritas.",
+                    "Menggunakan Spacing (Whitespace) agar desain tidak sumpek."
+                ],
+                definitions: [
+                    { term: "UI (User Interface)", desc: "Kosmetik dan Pakaian. Warna apa yang dipakai? Apakah sudut tombol melengkung? Fokus pada keindahan visual yang dilihat mata." },
+                    { term: "UX (User Experience)", desc: "Logika dan Kenyamanan. Seberapa mudah mencari menu pencarian? Apakah proses daftarnya ribet? Fokus pada perasaan dan kepraktisan saat aplikasi dipakai." },
+                    { term: "Visual Hierarchy", desc: "Hirarki Prioritas. Teknik memperbesar ukuran font/huruf pada hal yang PENTING, dan mengecilkan huruf pada hal yang kurang penting. Menuntun mata pengguna secara tak sadar." },
+                    { term: "Whitespace", desc: "Ruang Bernapas. Area kosong (tidak harus putih) di antara elemen-elemen desain. Semakin lega, desain terlihat semakin mahal dan elegan." }
+                ],
+                paragraphs: [
+                    "Banyak orang bingung antara UI dan UX. Analogi Botol Saus Tomat: Botol kaca yang ramping dan elegan itu UI-nya bagus. Tapi saat dituangkan, sausnya susah keluar. UX-nya buruk! UX adalah tentang FUNGSI.",
+                    "Di layar kaca (website/HP), orang TIDAK MEMBACA, mereka MEMINDAI (scanning). Jika Anda menulis teks 3 paragraf rapat-rapat tanpa spasi, mereka akan langsung menutup web Anda.",
+                    "Oleh karena itu, gunakan Visual Hierarchy. Jadikan Judul Utama berukuran raksasa dan tebal (Bold). Buat teks penjelasan berukuran kecil dan berwarna agak pudar (Abu-abu). Ini akan 'memaksa' mata mereka melihat Judul terlebih dahulu."
+                ],
+                code: `# Simulasi Hierarchy Font Sizes\n\n# Data teks dari server\njudul_berita = "DISKON BESAR-BESARAN AKHIR TAHUN"\nisi_berita = "Dapatkan diskon hingga 50% untuk semua item baju dan celana."\nsyarat_ketentuan = "*syarat dan ketentuan berlaku, tidak bisa digabung promo lain."\n\nprint("=== TAMPILAN DI LAYAR HP ===")\n# Kita cetak dengan UPPERCASE untuk mensimulasikan ukuran besar (Judul)\nprint(f"[UKURAN FONT 24 - TEBAL] {judul_berita}")\nprint("") # Whitespace\n# Teks biasa\nprint(f"[UKURAN FONT 14 - NORMAL] {isi_berita}")\nprint("") # Whitespace\n# Teks kecil abu-abu\nprint(f"[UKURAN FONT 10 - PUDAR] {syarat_ketentuan.lower()}")`,
+                quizzes: [
+                    { q: "Apa dampak buruk jika kita tidak menggunakan 'Whitespace' (Ruang Kosong) dalam desain web?", a: "Elemen akan terlihat berdesakan, sumpek, murahan, dan membuat mata pengguna sangat cepat lelah." },
+                    { q: "Teks 'Lupa Kata Sandi?' di layar Login biasanya dibuat dengan ukuran kecil dan warna pudar. Prinsip apa yang diterapkan di sini?", a: "Visual Hierarchy (Hirarki Visual). Teks itu diletakkan di prioritas rendah agar mata fokus pada tombol utama 'Login' terlebih dahulu." }
+                ],
+                homework: [
+                    "Cara Kerja: Buka aplikasi Gojek/Grab atau Tokopedia di HP Anda.",
+                    "Cara Kerja: Analisis halaman depannya. Catat elemen apa yang ukurannya paling BESAR, dan elemen apa yang ukurannya paling KECIL. Tulis tebakan Anda, mengapa perusahaan itu mendesainnya begitu."
+                ]
+            },
+            {
+                id: 7, type: "python", phase: "Fase 1: Fondasi Logika & Python Dasar", title: "Mini Project: Wireframe App Sederhana", duration: "60 Menit",
+                objectives: [
+                    "Menggabungkan pola pikir logika koding dan desain UI dalam merancang sebuah aplikasi utuh.",
+                    "Membuat 'User Flow' (Alur Pengguna) dari awal hingga akhir."
+                ],
+                definitions: [
+                    { term: "User Flow", desc: "Peta Jalan Pengguna. Langkah-langkah pasti yang harus diklik oleh pengguna untuk menyelesaikan 1 tugas. (Contoh: Buka App -> Klik Tombol Tambah -> Ketik Teks -> Klik Simpan)." },
+                    { term: "CRUD", desc: "Empat fungsi dasar semua aplikasi: Create (Membuat), Read (Membaca), Update (Mengubah), Delete (Menghapus). To-Do List adalah aplikasi CRUD paling sempurna untuk latihan." }
+                ],
+                paragraphs: [
+                    "Hari ini adalah hari praktek murni. Anda akan bertindak sebagai Arsitek (memikirkan User Flow) dan Desainer (menggambar Wireframe di Figma).",
+                    "Aplikasi 'Catatan Tugas' (To-Do List) mungkin terdengar membosankan, tapi 90% aplikasi di dunia ini menggunakan logika yang sama. Instagram? Anda Create foto, Read feed orang, Update profil, Delete komentar.",
+                    "Pikirkan secara logis: JIKA saya menekan tombol 'Selesai', MAKA apa yang berubah pada teks tugasnya? (Mungkin teksnya tercoret dan berubah jadi warna abu-abu)."
+                ],
+                code: `# Simulasi Logika 'To-Do List' di belakang layar\n\ndaftar_tugas = [\n    {"tugas": "Beli Sayur", "status": "Belum"},\n    {"tugas": "Belajar Python", "status": "Selesai"}\n]\n\nprint("=== APLIKASI CATATAN TUGAS ===")\nfor item in daftar_tugas:\n    if item["status"] == "Selesai":\n        # Simulasi UI: Teks dicoret jika status Selesai\n        print(f"[X] ~{item['tugas']}~ (Dicoret, Abu-abu)")\n    else:\n        # Simulasi UI: Teks tebal jika belum selesai\n        print(f"[ ] {item['tugas']} (Tebal, Hitam)")\n\nprint("\\nTip: Logika 'If-Else' ini yang nanti mengatur perubahan warna di website sungguhan.")`,
+                quizzes: [
+                    { q: "Sebutkan kepanjangan dari CRUD!", a: "Create (Buat), Read (Baca), Update (Ubah), Delete (Hapus)." }
+                ],
+                homework: [
+                    "Cara Kerja: Buka Figma.",
+                    "Cara Kerja: Buat 3 Frame iPhone berjejer. Frame 1: Halaman Daftar Tugas. Frame 2: Halaman saat tombol 'Tambah Tugas' ditekan (muncul keyboard/kotak ketik). Frame 3: Hasil setelah tugas ditambahkan.",
+                    "Cara Kerja: Pastikan Anda menerapkan prinsip 'Whitespace' agar rapi."
+                ]
+            },
+            {
+                id: 8, type: "python", phase: "Fase 1: Fondasi Logika & Python Dasar", title: "CERDAS CERMAT ROUND 1", duration: "60 Menit",
+                objectives: [
+                    "Mengevaluasi pemahaman logika Boolean, If-Else, Command Line, Git, dan prinsip dasar UI/UX.",
+                    "Memberikan rasa pencapaian (sense of achievement) kepada murid."
+                ],
+                definitions: [
+                    { term: "Evaluasi", desc: "Momen refleksi. Bukan untuk mencari nilai buruk, melainkan untuk melihat konsep mana yang perlu dipertajam sebelum masuk ke materi pembuatan program nyata (koding berat) di Bulan 2." }
+                ],
+                paragraphs: [
+                    "Selamat! Anda telah menyelesaikan seperempat perjalanan dari program ini. Anda sudah belajar cara berpikir seperti komputer, mengenali alat kerja profesional (VS Code, Git), dan menggambar sketsa aplikasi seperti seorang desainer UI/UX.",
+                    "Sesi ini adalah Cerdas Cermat interaktif. Tidak perlu panik, semua pertanyaannya berasal dari konsep-konsep yang sudah Anda pelajari dari Pertemuan 1 hingga 7.",
+                    "Mentor Anda akan membacakan soal, dan Anda harus menjawab dengan logika 'Bahasa Bayi' yang sudah Anda kuasai."
+                ],
+                code: `print("🎉🎉🎉 SELAMAT! ANDA LULUS BULAN PERTAMA 🎉🎉🎉")\n\n# Simulasi Nilai Cerdas Cermat\nskor_logic = 95\nskor_git = 90\nskor_figma = 100\n\nrata_rata = (skor_logic + skor_git + skor_figma) / 3\n\nprint(f"Rata-rata Skor Anda: {rata_rata}")\nif rata_rata > 80:\n    print("STATUS: LUAR BIASA! SIAP MASUK KE BULAN 2 (KODING INTENSIF)")\nelse:\n    print("STATUS: AYO REVIEW LAGI SEDIKIT MATERI BULAN 1!")`,
+                quizzes: [
+                    { q: "Persiapkan diri Anda untuk sesi tanya-jawab langsung bersama mentor.", a: "Pertanyaan meliputi: Logika AND/OR, Perintah Git, Perbedaan UI/UX, dsb." }
+                ],
+                homework: [
+                    "Cara Kerja: Istirahatlah. Tarik napas panjang.",
+                    "Cara Kerja: Persiapkan mental Anda, karena di Bulan 2 kita akan belajar menulis baris kode Python yang sesungguhnya (Variabel, Looping, Fungsi)."
+                ]
+            },
+
+            // BULAN 2 - PROGRAMMING & WEB DEV + FIGMA LANJUT (9-16)
+            {
+                id: 9, type: "python", phase: "Fase 2: Struktur Data & Algoritma Tingkat Lanjut", title: "Intro Bahasa Pemrograman — Variable & Tipe Data", duration: "60 Menit",
+                objectives: [
+                    "Mampu mendefinisikan Variabel sebagai tempat menyimpan informasi.",
+                    "Membedakan jenis data: String (Teks), Integer (Angka Bulat), dan Float (Angka Desimal).",
+                    "Mencegah error penggabungan tipe data yang tidak sesuai (misal: Teks ditambah Angka)."
+                ],
+                definitions: [
+                    { term: "Variabel", desc: "Toples Kaca. Wadah kosong yang kita tempelkan stiker nama (label) untuk menyimpan data di dalamnya agar bisa dipakai lagi nanti." },
+                    { term: "String (Teks)", desc: "Data berupa karakter huruf. HARUS dibungkus dengan tanda kutip ganda (\") atau tunggal ('). Contoh: 'Budi'." },
+                    { term: "Integer (Angka Bulat)", desc: "Angka utuh yang bisa dipakai berhitung matematika (ditambah, dikali). Contoh: 25, 100, -5." },
+                    { term: "Float (Angka Koma)", desc: "Angka desimal. Di dunia pemrograman, tanda koma (,) diganti menggunakan tanda titik (.). Contoh: 3.14." }
+                ],
+                paragraphs: [
+                    "Untuk membuat program 'Kalkulator' atau 'Game', komputer harus ingat nama pemain dan skornya. Bagaimana cara komputer mengingatnya? Kita masukkan memori tersebut ke dalam Variabel (Toples).",
+                    "Bayangkan Anda punya 3 toples. Toples pertama diberi label 'nama_pemain' dan diisi tulisan 'Setyo'. Toples kedua dilabeli 'skor' dan diisi angka 10. Jika Setyo mencetak gol, kita tinggal menyuruh komputer menambahkan angka 1 ke dalam toples 'skor'.",
+                    "HATI-HATI: Komputer itu polos. Jika Anda mencoba menjumlahkan tulisan teks (String) dengan angka (Integer), komputer akan bingung dan meledak (Error)! Kucing tidak bisa dijumlahkan dengan angka 5."
+                ],
+                code: `# Bikin Toples (Variabel)\nnama_pemain = "Setyo"  # String (Teks, wajib pakai kutip)\nlevel_pemain = 15      # Integer (Angka bulat)\nnyawa_penuh = True     # Boolean (Logika, dari Sesi 1)\n\n# Menghitung matematika (Menambahkan isi toples level_pemain dengan angka 5)\nlevel_baru = level_pemain + 5\n\n# Mencetak hasil ke layar\nprint("Halo", nama_pemain)\nprint("Level kamu sekarang naik jadi:", level_baru)\n\n# UNCOMMENT baris di bawah ini dan jalankan untuk melihat ERROR (String + Integer)\n# print("Umurku adalah " + 25)`,
+                quizzes: [
+                    { q: "Tipe data apa yang paling tepat untuk menyimpan Nomor Handphone (contoh: 0812345)?", a: "String (Teks). Jika disimpan sebagai Angka (Integer), komputer secara otomatis akan menghapus angka 0 di depan karena dianggap tidak ada nilainya dalam matematika." },
+                    { q: "Apa yang terjadi jika saya menuliskan: angka = '10' + '10' ?", a: "Hasilnya adalah '1010'. Karena angka 10 dibungkus tanda kutip, ia dianggap sebagai huruf teks. Menggabungkan dua teks hanya akan menyambungkannya, bukan menjumlahkannya secara matematika." }
+                ],
+                homework: [
+                    "Cara Kerja: Di Code Playground samping, buat variabel bernama 'tahun_lahir' (isi dengan tahun lahir Anda).",
+                    "Cara Kerja: Buat variabel 'tahun_sekarang' (isi dengan 2024).",
+                    "Cara Kerja: Buat variabel 'umur' yang berisi hasil pengurangan tahun_sekarang dikurangi tahun_lahir. Print umurnya!"
+                ]
+            },
+            {
+                id: 10, type: "python", phase: "Fase 2: Struktur Data & Algoritma Tingkat Lanjut", title: "Conditional & Loop (Menyuruh Robot Bekerja)", duration: "60 Menit",
+                objectives: [
+                    "Memahami kekuatan otomatisasi komputer melalui konsep perulangan (Looping).",
+                    "Menggunakan 'For Loop' untuk perulangan yang sudah jelas batas akhirnya.",
+                    "Menggunakan 'While Loop' untuk perulangan bersyarat (berisiko Infinite Loop)."
+                ],
+                definitions: [
+                    { term: "Looping", desc: "Mandor Pabrik. Anda memberi perintah satu kali, dan komputer akan mengulanginya ribuan kali dalam sepersekian detik tanpa pernah protes atau capek." },
+                    { term: "For Loop", desc: "Lari Keliling Lapangan. Perulangan yang Anda sudah tahu persis kapan harus berhenti. Contoh: 'Lari 5 kali putaran'." },
+                    { term: "While Loop", desc: "Lari Sampai Pingsan. Perulangan yang terus berjalan SELAMA sebuah syarat masih terpenuhi (True). Contoh: 'Lari terus SELAMA kamu masih punya tenaga'." },
+                    { term: "Infinite Loop", desc: "Kecelakaan Fatal. Kondisi dimana While Loop tidak pernah menemukan syarat berhenti, sehingga program berputar tanpa henti sampai komputer *hang* atau kepanasan." }
+                ],
+                paragraphs: [
+                    "Jika Anda dihukum guru menulis 'Saya berjanji tidak akan bolos' sebanyak 1000 kali di papan tulis, tangan Anda akan pegal. Tapi bagi komputer? Itu adalah pekerjaan 0.01 detik.",
+                    "Senjata rahasia untuk mengolah ribuan data (seperti daftar harga di Tokopedia) adalah Looping. Daripada menulis perintah print('harga') sebanyak 1000 baris, kita hanya perlu menulis 2 baris instruksi For Loop.",
+                    "Saat menggunakan While Loop, pastikan Anda menambahkan 'rem otomatis' di dalamnya. Jika Anda menyuruh robot bekerja 'selama bensin > 0', pastikan bensinnya terus dikurangi setiap kali dia bekerja. Kalau tidak, robot akan terjebak di Infinite Loop."
+                ],
+                code: `print("=== CONTOH FOR LOOP (Pasti Berhenti) ===")\n# 'range(1, 6)' artinya dari 1 sampai SEBELUM 6 (yaitu 5).\nfor putaran in range(1, 6):\n    print(f"Lari keliling lapangan putaran ke-{putaran}")\n\nprint("\\n=== CONTOH WHILE LOOP (Bersyarat) ===")\nenergi = 3\nwhile energi > 0:\n    print(f"Kerja keras menambang batu! (Sisa energi: {energi})")\n    \n    # INI ADALAH REM-NYA. Sangat Penting!\n    # Kurangi energi 1 poin setiap putaran.\n    energi = energi - 1 \n\nprint("Energi habis. Pekerja beristirahat.")`,
+                quizzes: [
+                    { q: "Kapan sebaiknya saya memakai For Loop, dan kapan memakai While Loop?", a: "Pakai For Loop jika Anda tahu jumlah perulangannya (misal: proses 100 data). Pakai While Loop jika Anda tidak tahu kapan selesainya, tapi tahu syarat berhentinya (misal: tebak password terus-menerus SAMPAI passwordnya benar)." },
+                    { q: "Apa yang terjadi jika baris 'energi = energi - 1' dihapus dari kode di atas?", a: "Akan terjadi Infinite Loop. Nilai energi akan selalu angka 3 (lebih besar dari 0), sehingga kalimat 'Kerja keras' akan dicetak miliaran kali tanpa henti sampai browser crash." }
+                ],
+                homework: [
+                    "Cara Kerja: Ubah kode For Loop di samping, ganti 'range(1, 6)' menjadi 'range(1, 101)'.",
+                    "Cara Kerja: Klik tombol 'Jalankan Kode' dan saksikan seberapa cepat komputer mencetak tulisan dari angka 1 sampai 100."
+                ]
+            },
+            {
+                id: 11, type: "python", phase: "Fase 2: Struktur Data & Algoritma Tingkat Lanjut", title: "Function & Mini Project Logic", duration: "60 Menit",
+                objectives: [
+                    "Mengerti konsep Function (Fungsi) untuk membungkus blok kode agar rapi dan dapat dipakai berulang kali (Reusability).",
+                    "Memahami konsep bahan baku (Parameter/Input) dan produk hasil akhir (Return/Output)."
+                ],
+                definitions: [
+                    { term: "Function (Fungsi)", desc: "Pabrik / Mesin Pembuat Sosis. Daripada merakit mesin berulang kali, kita merakit mesinnya satu kali saja, menamainya, dan menyimpannya. Kapanpun butuh, tinggal hidupkan tombol mesinnya." },
+                    { term: "Parameter (Argumen)", desc: "Bahan Baku Mentah. Apa yang Anda masukkan ke dalam mesin. (Contoh: Daging ayam dan Tepung)." },
+                    { term: "Return Value", desc: "Produk Hasil Jadi. Barang matang yang diserahkan kembali oleh mesin kepada Anda setelah proses penggilingan selesai. (Contoh: Sosis Ayam Matang)." },
+                    { term: "def", desc: "Kata kunci (keyword) wajib di Python untuk menyatakan 'Saya mau merakit Function baru sekarang'." }
+                ],
+                paragraphs: [
+                    "Sampai saat ini, kita menulis kode berderet dari atas ke bawah. Saat program mulai besar (misal 5000 baris), mencari letak kode 'perhitungan pajak' di antara ribuan baris akan sangat membuat stres.",
+                    "Function menyelamatkan kita. Kita bisa mengambil 10 baris kode perhitungan pajak, membungkusnya dalam satu blok, dan menamainya 'hitung_pajak'. Besok-besok jika kita butuh menghitung pajak, kita tinggal memanggil nama 'hitung_pajak(uang)' tanpa perlu mengetik rumusnya lagi.",
+                    "Ingat, sebuah mesin sosis (Function) baru akan bekerja JIKA diberi daging (Parameter/Bahan) dan ditekan tombol on-nya (Dipanggil nama function-nya). Jika hanya dirakit tanpa dipanggil, ia hanya akan diam."
+                ],
+                code: `# 1. MERAKIT MESIN PABRIK (Dibungkus dengan kata 'def')\n# Mesin ini butuh 2 bahan baku: 'nama' dan 'waktu'\ndef pembuat_kalimat_sapaan(nama, waktu):\n    # Proses penggilingan di dalam mesin\n    hasil_sosis = f"Halo selamat {waktu}, Kak {nama}! Tetap semangat belajarnya ya!"\n    \n    # Mesin menyerahkan (Return) hasil sosisnya ke luar pabrik\n    return hasil_sosis\n\n\n# 2. MENGHIDUPKAN MESIN BERKALI-KALI (Memasukkan bahan)\n# Mesin dinyalakan, bahan 'Budi' dan 'Pagi' masuk, hasilnya masuk ke toples 'pesan1'\npesan1 = pembuat_kalimat_sapaan("Budi", "Pagi")\npesan2 = pembuat_kalimat_sapaan("Siti", "Malam")\n\n# 3. MENCETAK HASIL JADI\nprint(pesan1)\nprint(pesan2)`,
+                quizzes: [
+                    { q: "Apa peran kata 'return' di bagian akhir dalam sebuah blok Function?", a: "Untuk mengirimkan ('menyerahkan') hasil akhir pemrosesan kembali kepada kode utama yang memanggilnya. Jika tidak ada 'return', mesin menggiling daging tapi hasilnya ditelan sendiri di dalam mesin (tidak diserahkan ke luar)." }
+                ],
+                homework: [
+                    "Cara Kerja: Rakit satu mesin (Function) bernama 'hitung_luas_persegi'.",
+                    "Cara Kerja: Mesin itu membutuhkan 1 parameter: 'sisi'.",
+                    "Cara Kerja: Di dalam mesin, buat proses matematika 'luas = sisi * sisi'.",
+                    "Cara Kerja: 'return' hasil luasnya, panggil mesinnya dengan angka 5, dan cetak hasilnya (Seharusnya 25)."
+                ]
+            },
+            {
+                id: 12, type: "html", phase: "Fase 2: Struktur Data & Algoritma Tingkat Lanjut", title: "HTML & CSS Dasar", duration: "60 Menit",
+                objectives: [
+                    "Mengenali anatomi pembentuk website (HTML sebagai tulang, CSS sebagai kosmetik kulit).",
+                    "Mengetahui tag struktur dasar HTML (Heading, Paragraph, Div, Image, Button).",
+                    "Mengerti konsep CSS Box Model (Margin dan Padding) untuk mengatur jarak antar elemen."
+                ],
+                definitions: [
+                    { term: "HTML", desc: "Tulang Punggung dan Batu Bata bangunan website. Fungsinya hanya menyusun kerangka struktur (Contoh: Ini adalah Judul, Ini adalah Paragraf, Ini adalah Tombol)." },
+                    { term: "Tag (Elemen)", desc: "Bentuk perintah HTML, ditandai dengan kurung siku siku. Mayoritas harus punya penutup. Contoh: <p> Isi paragraf </p>. Tanda garis miring (/) menandakan elemen itu berakhir." },
+                    { term: "CSS", desc: "Cat Tembok dan Pakaian. Memberikan nyawa visual pada tulang HTML. (Contoh: Bikin hurufnya jadi warna merah, tebal, dan tombolnya membulat sudutnya)." },
+                    { term: "Padding", desc: "Jarak spasi di bagian DALAM sebuah kotak (Mendorong konten menjauh dari dinding kotak)." },
+                    { term: "Margin", desc: "Jarak spasi di bagian LUAR sebuah kotak (Mendorong kotak menjauh dari kotak lain di sebelahnya)." }
+                ],
+                paragraphs: [
+                    "Kita mulai berpindah dari dunia logika mesin hitam-putih (Python) menuju dunia visual (Web Development). Layar website yang indah—entah itu Youtube, Instagram, atau portal SKALE ini—semuanya dibangun oleh 3 pilar yang sama: HTML, CSS, dan JavaScript.",
+                    "HTML sangat kaku. Jika Anda hanya merakit HTML, web Anda akan terlihat sangat primitif seperti web tahun 1990-an. Anda menggunakan Tag (kurung siku) untuk memberitahu browser peran teks tersebut (sebagai Judul Besar <h1>, Teks Biasa <p>, atau Tombol <button>).",
+                    "Begitu tulang HTML berdiri, kita memanggil tukang cat (CSS) untuk memberikan warna, mengatur bentuk huruf, dan merapikan jaraknya. Karena CSS modern kadang terasa repot, kita akan memanfaatkan 'Tailwind CSS', alat bantu yang menyediakan stiker warna siap tempel."
+                ],
+                code: `<!DOCTYPE html>\n<html>\n<head>\n  <!-- Memanggil tukang cat modern (Tailwind CSS) -->\n  <script src="https://cdn.tailwindcss.com"><\/script>\n</head>\n<body class="bg-blue-50 p-10 font-sans">\n\n  <!-- Div: Kotak pembungkus (Container) -->\n  <div class="bg-white p-8 rounded-2xl shadow-xl max-w-sm mx-auto text-center border-t-4 border-blue-500">\n    \n    <!-- h1: Heading 1 (Judul Paling Besar) -->\n    <h1 class="text-2xl font-black text-slate-800 mb-2">Halo, Web Pertamaku!</h1>\n    \n    <!-- p: Paragraf -->\n    <p class="text-slate-500 mb-6 text-sm leading-relaxed">Website ini dirakit menggunakan batu bata HTML, dan diwarnai dengan kuas CSS Tailwind.</p>\n    \n    <!-- button: Tombol interaktif -->\n    <button class="bg-blue-600 text-white font-bold py-3 px-6 rounded-xl hover:bg-blue-700 w-full transition-all shadow-md">\n      Klik Tombol Ini\n    </button>\n\n  </div>\n\n</body>\n</html>`,
+                quizzes: [
+                    { q: "Apa fungsi tanda garis miring ( / ) pada tag penutup seperti </h1> atau </p>?", a: "Itu adalah tanda STOP untuk browser. Memberi tahu browser: 'Hai, efek huruf besar (Heading) ini cukup sampai di sini saja, huruf setelah ini dikembalikan normal'." },
+                    { q: "Jika Anda ingin menambah jarak di bagian LUAR tombol agar tombol tersebut tidak berdempetan dengan elemen di atasnya, Anda menggunakan Padding atau Margin?", a: "Margin. Karena Margin mengatur gaya dorong keluar menjauhi tetangga (elemen lain)." }
+                ],
+                homework: [
+                    "Cara Kerja: Di editor HTML samping, ubah teks 'Halo, Web Pertamaku!' menjadi nama Anda.",
+                    "Cara Kerja: Pada bagian <button>, ubah class 'bg-blue-600' menjadi 'bg-red-600' atau 'bg-green-600'.",
+                    "Cara Kerja: Lihat otomatis perubahannya di panel Preview Web di sebelah kanan."
+                ]
+            },
+            {
+                id: 13, type: "html", phase: "Fase 2: Struktur Data & Algoritma Tingkat Lanjut", title: "JavaScript Dasar (DOM Manipulation)", duration: "60 Menit",
+                objectives: [
+                    "Mengetahui peran JavaScript sebagai otot dan saraf penggerak di dalam sebuah website statis.",
+                    "Mengenal konsep Jembatan DOM (Document Object Model).",
+                    "Membuat tombol HTML yang dapat bereaksi ketika diklik menggunakan event `onclick`."
+                ],
+                definitions: [
+                    { term: "JavaScript (JS)", desc: "Otot Penggerak dan Mesin. HTML itu tulang mati, CSS itu kulit/cat. JS yang memberikan nyawa. Animasi pop-up, cek validasi form, tombol mode gelap terang, itu semua kerjaan JS." },
+                    { term: "DOM", desc: "Document Object Model. Ini adalah jembatan ajaib. Kemampuan di mana mesin JavaScript bisa 'meraba, menyentuh, dan mengubah' elemen HTML yang sedang tayang di layar secara langsung." },
+                    { term: "ID (Identitas)", desc: "Atribut KTP khusus. Elemen HTML diberi atribut id='...' agar JavaScript bisa menarget elemen tersebut dengan presisi tanpa salah sasaran." },
+                    { term: "Event Listener", desc: "Telinga Penjaga. Kode yang disuruh menunggui suatu kejadian (Event). (Contoh: Tolong dengarkan (listen) apakah ada yang mengeklik (click) tombol ini? Jika ada, jalankan programnya)." }
+                ],
+                paragraphs: [
+                    "Website yang hanya terdiri dari HTML dan CSS itu ibarat patung manekin atau poster di dinding. Bagus, indah, tapi mati. Ia tidak bisa berinteraksi.",
+                    "Untuk membuat website itu 'hidup'—misalnya ketika diklik muncul notifikasi, atau ketika diklik warna latarnya berubah—kita harus mempekerjakan teknisi kelistrikan. Bahasa teknisi kelistrikan di browser adalah JavaScript.",
+                    "Bagaimana cara JavaScript merubah warna teks HTML? Pertama, teks HTML-nya harus diberi 'KTP' (ID khusus). Kedua, JavaScript akan mencari KTP tersebut menggunakan radar DOM (`document.getElementById`), lalu menyuntikkan instruksi perubahan secara instan (Real-time)."
+                ],
+                code: `<!DOCTYPE html>\n<html>\n<head>\n  <script src="https://cdn.tailwindcss.com"><\/script>\n</head>\n<body class="bg-slate-100 p-10 flex flex-col items-center justify-center h-screen">\n\n  <div class="bg-white p-8 rounded-2xl shadow-xl text-center max-w-sm border border-slate-200">\n    <!-- Teks ini diberi KTP bernama 'judulTeks' -->\n    <h2 id="judulTeks" class="text-2xl font-bold text-slate-800 mb-6 transition-colors duration-500">Lampu Padam 🌑</h2>\n    \n    <!-- Tombol dengan Telinga Penjaga JS (onclick) -->\n    <!-- Saat diklik, JS mencari KTP 'judulTeks' dan mengubah isinya (innerText) -->\n    <button \n      onclick="document.getElementById('judulTeks').innerText = 'LAMPU MENYALA! 💡'; document.getElementById('judulTeks').classList.add('text-amber-500');"\n      class="bg-slate-900 text-white font-bold py-3 px-6 rounded-xl hover:bg-slate-800 transition-colors shadow-lg">\n      Nyalakan Saklar Listrik\n    </button>\n  </div>\n\n</body>\n</html>`,
+                quizzes: [
+                    { q: "Mengapa kita perlu menambahkan atribut 'id' pada elemen HTML jika ingin dimanipulasi dengan JavaScript?", a: "Sebagai penanda identitas yang unik (seperti nomor KTP). Tanpa ID, JavaScript akan buta dan tidak tahu bagian paragraf mana yang harus diubah warnanya." },
+                    { q: "Apa nama properti JavaScript untuk mengganti isi tulisan dari sebuah elemen HTML?", a: "innerText (atau textContent). Contoh: elemen.innerText = 'Tulisan Baru'." }
+                ],
+                homework: [
+                    "Cara Kerja: Coba klik tombol 'Nyalakan Saklar Listrik' di panel pratinjau. Lihat bagaimana teks berubah tanpa loading ulang (refresh) halaman.",
+                    "Cara Kerja: Ubah tulisan 'LAMPU MENYALA!' di dalam editor menjadi tulisan lain sesuka Anda.",
+                    "Cara Kerja: Ubah target perubahan warna 'text-amber-500' (Kuning Amber) menjadi 'text-red-500' (Merah)."
+                ]
+            },
+            {
+                id: 14, type: "html", phase: "Fase 2: Struktur Data & Algoritma Tingkat Lanjut", title: "Figma Lanjutan: Prototyping", duration: "60 Menit",
+                objectives: [
+                    "Naik level dari desain gambar diam (statis) menjadi aplikasi simulasi yang bisa diklik (Prototype).",
+                    "Mengerti konsep 'Flow' antar halaman dalam mendemonstrasikan ide kepada Klien."
+                ],
+                definitions: [
+                    { term: "Prototyping", desc: "Membuat Maket/Simulasi. Menghubungkan Frame 1 ke Frame 2 dengan 'Benang Biru' di Figma. Sehingga saat tombol di Frame 1 diklik, layar akan otomatis berpindah ke Frame 2 (layaknya aplikasi nyata)." },
+                    { term: "Interactive Component", desc: "Elemen yang punya reaksi animasi sendiri. Misalnya: Tombol yang saat disorot mouse (hover) warnanya sedikit lebih gelap." }
+                ],
+                paragraphs: [
+                    "Klien Anda (atau bos Anda) seringkali kurang punya daya imajinasi jika hanya disuguhi gambar kaku berdampingan. Mereka ingin 'merasakan' bagaimana aplikasinya beraksi saat dipencet.",
+                    "Figma memiliki tab khusus bernama 'Prototype'. Di mode ini, jika Anda menyorot sebuah tombol, akan muncul titik biru. Tarik titik biru itu (seperti menarik tali) ke arah Frame layar berikutnya.",
+                    "Sekarang, ketika Anda menekan tombol Play (Presentasi) di Figma, tombol tersebut benar-benar bisa ditekan dan halamannya akan bergeser, membuktikan bahwa User Flow (Alur Pengguna) Anda masuk akal tanpa harus menulis satu baris kode pun!"
+                ],
+                code: `<!DOCTYPE html>\n<html>\n<head>\n  <script src="https://cdn.tailwindcss.com"><\/script>\n</head>\n<body class="bg-slate-100 flex items-center justify-center h-screen gap-10 p-10">\n\n  <!-- Ini adalah simulasi dari 2 Frame berjejer di Figma sebelum di Prototype -->\n  \n  <div class="bg-white w-64 h-96 p-6 rounded-[2rem] shadow-xl border-4 border-slate-200 flex flex-col items-center justify-center relative">\n    <span class="absolute -top-10 text-slate-400 font-bold text-xs uppercase tracking-widest">Frame 1 (Login)</span>\n    <h3 class="font-black text-xl mb-6">Halo!</h3>\n    <div class="w-full h-10 bg-slate-100 rounded-lg mb-4"></div>\n    <div class="w-full h-10 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold text-xs shadow-md">TOMBOL LOGIN</div>\n    \n    <!-- Panah Tali Prototype Simulasi -->\n    <div class="absolute top-1/2 -right-14 text-blue-500 font-black text-2xl animate-pulse">➡</div>\n  </div>\n\n  <div class="bg-white w-64 h-96 p-6 rounded-[2rem] shadow-xl border-4 border-slate-200 flex flex-col items-center relative">\n    <span class="absolute -top-10 text-slate-400 font-bold text-xs uppercase tracking-widest">Frame 2 (Beranda)</span>\n    <div class="w-full flex justify-between items-center mb-6">\n       <div class="w-8 h-8 bg-blue-100 rounded-full"></div>\n       <div class="w-20 h-4 bg-slate-100 rounded-full"></div>\n    </div>\n    <div class="w-full flex-1 bg-slate-50 rounded-xl border border-slate-100 p-4">\n       <p class="text-xs text-slate-400">Selamat datang di Beranda. Ini adalah layar setelah Anda sukses login.</p>\n    </div>\n  </div>\n\n</body>\n</html>`,
+                quizzes: [
+                    { q: "Apa fungsi utama tab 'Prototype' di Figma?", a: "Untuk mensimulasikan interaksi klik antar halaman dan mendemonstrasikan 'User Flow' layaknya aplikasi nyata, mempermudah komunikasi dengan klien atau programmer." }
+                ],
+                homework: [
+                    "Cara Kerja: Buka proyek Wireframe Figma To-Do List yang Anda buat di Pertemuan 7.",
+                    "Cara Kerja: Pindah ke panel kanan atas, klik tab 'Prototype'.",
+                    "Cara Kerja: Tarik tali biru dari tombol 'Tambah Tugas' ke halaman hasil. Tekan tombol Play (Segitiga di sudut kanan atas) dan coba klik hasil karya simulasi Anda."
+                ]
+            },
+            {
+                id: 15, type: "html", phase: "Fase 2: Struktur Data & Algoritma Tingkat Lanjut", title: "Project: Dari Figma ke HTML/CSS", duration: "60 Menit",
+                objectives: [
+                    "Mengerti konsep 'Slicing' (Menerjemahkan desain Figma menjadi kodingan nyata HTML/CSS).",
+                    "Melatih kepekaan presisi pixel, ukuran (width/height), dan pewarnaan."
+                ],
+                definitions: [
+                    { term: "Slicing Design", desc: "Pekerjaan Harian Front-End Developer. Mengubah gambar/sketsa statis dari desainer UI di Figma menjadi kode HTML dan CSS agar bentuknya 100% mirip dengan desain aslinya." },
+                    { term: "Inspect Element", desc: "Fitur di Figma (Panel Inspect/Dev Mode) tempat Programmer bisa mengintip ukuran jarak sebenarnya (dalam satuan Pixel/px) dan kode hex warna rahasia dari gambar desainer." }
+                ],
+                paragraphs: [
+                    "Tibalah saatnya untuk mengawinkan logika koding dengan keindahan desain. Desain cantik di Figma tidak akan bisa diklik dan dipakai orang di internet jika tidak diterjemahkan ke dalam bahasa web.",
+                    "Proses penerjemahan ini disebut 'Slicing'. Rahasia kesuksesan Slicing adalah ketelitian mengukur. Jika desainer membuat kotak profil dengan lebar 300px dan sudut melengkung 16px, Anda harus mengetikkan hal yang persis sama di CSS.",
+                    "Kita akan mempraktikkan Slicing pada desain Kartu Profil. Lihat kode HTML di bawah dan perhatikan bagaimana kelas-kelas Tailwind CSS merakitnya layaknya mainan balok Lego."
+                ],
+                code: `<!DOCTYPE html>\n<html>\n<head>\n  <script src="https://cdn.tailwindcss.com"><\/script>\n</head>\n<body class="bg-slate-50 flex items-center justify-center h-screen p-6">\n\n  <!-- Ini adalah hasil SLICING dari desain Kartu Profil Figma -->\n  <div class="bg-white w-full max-w-xs p-8 rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-slate-100 flex flex-col items-center text-center">\n    \n    <!-- Avatar Lingkaran -->\n    <div class="w-24 h-24 bg-gradient-to-br from-indigo-100 to-blue-200 rounded-full mb-5 flex items-center justify-center border-4 border-white shadow-md">\n        <span class="text-3xl">👨‍💻</span>\n    </div>\n    \n    <!-- Hirarki Teks -->\n    <h3 class="font-black text-2xl text-slate-800 tracking-tight">Raditya Dika</h3>\n    <p class="text-sm font-semibold text-indigo-600 mb-2">Frontend Developer</p>\n    <p class="text-[13px] text-slate-500 mb-8 leading-relaxed px-2">Menerjemahkan desain abstrak ke dalam interaksi digital yang nyata dan fungsional.</p>\n    \n    <!-- Tombol Aksi Utama -->\n    <button class="w-full bg-slate-900 text-white font-bold text-sm py-3.5 rounded-xl hover:bg-indigo-600 hover:shadow-lg transition-all duration-300">\n      Ikuti Profil\n    </button>\n\n  </div>\n\n</body>\n</html>`,
+                quizzes: [
+                    { q: "Dari mana seorang programmer tahu bahwa tombol yang digambar oleh desainer harus diberi jarak spasi 16 pixel?", a: "Dari alat 'Inspect' atau 'Dev Mode' di Figma. Programmer bisa mengklik elemen tersebut dan Figma akan memberi tahu jarak pasti, kode warna hex, dan ukuran font-nya." }
+                ],
+                homework: [
+                    "Cara Kerja: Ganti warna gradasi latar belakang (background) foto profil dari (from-indigo-100 to-blue-200) menjadi warna lain (contoh: from-rose-100 to-orange-200).",
+                    "Cara Kerja: Ganti isi nama profil menjadi nama Anda sendiri dan lihat hasilnya."
+                ]
+            },
+            {
+                id: 16, type: "python", phase: "Fase 2: Struktur Data & Algoritma Tingkat Lanjut", title: "CERDAS CERMAT ROUND 2", duration: "60 Menit",
+                objectives: [
+                    "Mereview penguasaan Variabel, Looping (Perulangan), dan Fungsi (Function) pada Python.",
+                    "Mereview penguasaan DOM JavaScript dan HTML/CSS Dasar (Slicing Figma)."
+                ],
+                definitions: [
+                    { term: "Evaluasi Komprehensif", desc: "Persiapan mental. Bulan 3 akan masuk ke fase arsitektur web nyata. Pemahaman tentang otot JS dan CSS harus sudah mantap agar tidak kepayahan merakit web sistem penuh." }
+                ],
+                paragraphs: [
+                    "Dua bulan berlalu! Anda bukan lagi pemula yang hanya tahu 'print'. Anda sudah tahu cara menyuruh komputer melakukan Looping ribuan kali, membuat mesin otomatis (Function), dan merias tulang website dengan CSS.",
+                    "Cerdas Cermat ronde ini akan lebih menantang. Akan ada banyak tebak-tebakan logika kode: 'Jika potongan kode Python/JS ini dijalankan, apa hasil yang tercetak di layar?'.",
+                    "Akan ada juga tantangan praktikum cepat. Mentor akan memberikan satu gambar sketsa kasar, dan Anda harus menebak tag HTML dan kelas Tailwind apa saja yang dibutuhkan untuk merakit gambar tersebut."
+                ],
+                code: `print("🏆🏆🏆 SELAMAT LULUS BULAN KEDUA! 🏆🏆🏆")\n\n# Review Singkat Kemampuan\nskill_saya = ["Logika If-Else", "Looping Tanpa Lelah", "Merakit Function", "Desain Figma", "Slicing HTML/CSS"]\n\nprint("\\nDaftar Senjata Anda Sekarang:")\nnomor = 1\nfor kemampuan in skill_saya:\n    print(f"{nomor}. {kemampuan}")\n    nomor = nomor + 1\n\nprint("\\nPersiapkan sabuk pengaman Anda. Bulan 3 kita akan belajar cara website berkomunikasi dengan server luar pulau (API)!")`,
+                quizzes: [
+                    { q: "Game Cerdas Cermat Live", a: "Fokus pada tebakan hasil perulangan Looping dan tebakan error tipe data (String + Integer)." }
+                ],
+                homework: [
+                    "Cara Kerja: Rayakan keberhasilan kecil Anda! Mengerti cara kerja Looping dan Function adalah hambatan (bottleneck) terbesar bagi 90% orang yang mencoba belajar koding secara otodidak."
+                ]
+            },
+
+            // BULAN 3 - INTEGRASI, SECURITY AWARENESS & CAPSTONE (17-24)
+            {
+                id: 17, type: "html", phase: "Fase 3: Pembangunan Web Frontend & UI/UX", title: "Konsep Client-Server & Request-Response", duration: "60 Menit",
+                objectives: [
+                    "Memahami bagaimana internet bekerja secara esensial (sebagai jaringan raksasa pengantar pesan).",
+                    "Memahami analogi Pelanggan (Client), Pelayan (API), dan Dapur (Server).",
+                    "Mengerti konsep Request (Permintaan) dan Response (Balasan/Data)."
+                ],
+                definitions: [
+                    { term: "Client (Klien)", desc: "Anda (Pelanggan) yang sedang membuka aplikasi Gojek atau browser Safari di HP." },
+                    { term: "Server", desc: "Dapur Pusat Restoran ber-AC raksasa. Komputer super kuat yang hidup 24 jam di negara lain (seperti Singapura atau Amerika). Fungsinya menyimpan semua data foto/video berat yang tidak muat di HP Anda." },
+                    { term: "API (Application Programming Interface)", desc: "Pelayan Restoran. Klien memesan (Request) 'Tolong carikan data sepatu' ke API. API berlari ke Dapur (Server), lalu membawa makanan (Data Sepatu) kembali sebagai balasan (Response) ke meja Klien." },
+                    { term: "JSON (Format Data)", desc: "Kotak Bekal Tupperware. Saat Pelayan (API) membawa data dari server melintasi internet ke HP Anda, datanya harus ditaruh di format standar berbentuk kotak bernama JSON agar tidak tumpah dan berantakan di jalan." }
+                ],
+                paragraphs: [
+                    "Pernahkah Anda bertanya, kenapa aplikasi Instagram ukurannya hanya 50MB, tapi di dalamnya Anda bisa melihat jutaan video yang kalau di-download ukurannya bisa ribuan Gigabyte?",
+                    "Itu karena jutaan video tersebut TIDAK disimpan di memori HP (Client) Anda. Mereka ditaruh di Dapur Pusat (Server) milik perusahaan Meta. Saat Anda menggulir layar, HP Anda sibuk menyuruh Pelayan (API) berlari memanggil video tersebut lewat kabel fiber optik di dasar laut (Internet).",
+                    "Hubungan 'Minta dan Diberi' inilah yang disebut dengan siklus Request-Response. Mari kita simulasikan visualisasinya di bawah."
+                ],
+                code: `<!DOCTYPE html>\n<html>\n<head>\n  <script src="https://cdn.tailwindcss.com"><\/script>\n</head>\n<body class="bg-slate-50 flex items-center justify-center h-screen p-6">\n\n  <div class="w-full max-w-lg bg-white p-8 rounded-3xl border border-slate-200 shadow-xl relative overflow-hidden">\n    <h3 class="text-sm font-bold uppercase tracking-widest text-slate-400 mb-8 text-center">Simulasi Pesan-Antar (API Request)</h3>\n    \n    <div class="flex items-center justify-between gap-4 mb-10">\n        <!-- Klien -->\n        <div class="flex flex-col items-center gap-2 z-10">\n            <div class="w-16 h-16 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center text-2xl shadow-inner border-2 border-blue-200">📱</div>\n            <span class="text-xs font-bold text-slate-700">HP Klien</span>\n        </div>\n        \n        <!-- Lintasan Pelayan (API) -->\n        <div class="flex-1 border-b-2 border-dashed border-slate-300 relative mx-2">\n            <div class="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-white px-3 text-[10px] font-bold text-slate-400 tracking-wider">PELAYAN (API)</div>\n            <div class="absolute -top-1.5 w-3 h-3 rounded-full bg-blue-500 shadow-[0_0_10px_rgba(59,130,246,0.8)] animate-[ping_2s_infinite]"></div>\n        </div>\n        \n        <!-- Server -->\n        <div class="flex flex-col items-center gap-2 z-10">\n            <div class="w-16 h-16 bg-slate-800 text-white rounded-2xl flex items-center justify-center text-2xl shadow-lg border-2 border-slate-700">🏭</div>\n            <span class="text-xs font-bold text-slate-700">Dapur Server</span>\n        </div>\n    </div>\n\n    <button onclick="alert('Permintaan (Request) dikirim ke server...\\n\\nMenunggu masak...\\n\\nBerhasil! Menerima 10 data foto (Response) dalam format kotak JSON.')" class="w-full bg-blue-600 text-white font-bold py-3.5 rounded-xl hover:bg-blue-700 transition-colors shadow-md">\n        Pesan Data Sekarang\n    </button>\n  </div>\n\n</body>\n</html>`,
+                quizzes: [
+                    { q: "Siapakah aktor yang bertugas menjadi kurir penghubung (mengantar pesanan) antara HP Anda dan Dapur Server?", a: "API (Application Programming Interface). Ia menjadi pelayan perantara yang sangat cepat." },
+                    { q: "Jika koneksi WiFi/Internet Anda mati, bagian mana dari siklus ini yang terputus?", a: "Jalur Pelayan (API). Klien tidak bisa mengirim Request ke Dapur Server karena jembatannya (internet) putus, akibatnya layar web akan error (offline)." }
+                ],
+                homework: [
+                    "Cara Kerja: Buka tab baru di browser laptop, masuk ke website bebas (misal: shopee.co.id).",
+                    "Cara Kerja: Klik kanan -> 'Inspect'. Cari tab bernama 'Network'.",
+                    "Cara Kerja: Muat ulang (Refresh) halaman web tersebut. Lihatlah barisan teks yang bermunculan. Itulah bukti bahwa HP Anda sedang meneriakkan ribuan 'Request' ke pelayan (API) untuk mengambil data gambar dan teks."
+                ]
+            },
+            {
+                id: 18, type: "html", phase: "Fase 3: Pembangunan Web Frontend & UI/UX", title: "Intro Cybersecurity: CIA Triad & Serangan Umum", duration: "60 Menit",
+                objectives: [
+                    "Mengerti mengapa keamanan harus dipikirkan DARI AWAL, bukan setelah website selesai dibuat.",
+                    "Memahami prinsip pilar keamanan CIA Triad.",
+                    "Mengetahui taktik serang sederhana seperti Injeksi Kode (XSS) melalui kotak input form."
+                ],
+                definitions: [
+                    { term: "CIA Triad", desc: "Tiga Pilar Suci Keamanan: Confidentiality (Kerahasiaan data), Integrity (Keutuhan/Anti-ubah data di jalan), Availability (Ketersediaan server 24/7 tanpa down)." },
+                    { term: "XSS (Cross-Site Scripting)", desc: "Serangan Makanan Beracun. Hacker jahat menaruh skrip virus JavaScript ke dalam 'Kolom Komentar' web Anda. Saat pengunjung lain membaca komentar tersebut, browser mereka tanpa sadar mengeksekusi virus itu (misal: mencuri password)." },
+                    { term: "Sanitasi Input", desc: "Filter Pembersih Logam. Tindakan developer (Anda) untuk membersihkan semua ketikan pengguna dari karakter berbahaya (seperti kurung siku < >) sebelum data dimasukkan ke dalam Kulkas Database." }
+                ],
+                paragraphs: [
+                    "Membuat website yang jalan itu mudah. Membuat website yang AMAN, itu urusan lain. Sebagai programmer, Hukum Pertama Keamanan adalah: JANGAN PERNAH PERCAYA KETIKAN PENGGUNA.",
+                    "Jika Anda menyediakan kolom isian 'Alamat Pengiriman', pasti akan ada orang iseng/hacker yang mengetikkan kode virus JavaScript (seperti `&lt;script&gt;curi_password()&lt;/script&gt;`) alih-alih mengetik nama jalan.",
+                    "Oleh karena itu, sebelum Anda menampilkan teks ketikan orang lain ke layar web Anda, biasakan selalu menggunakan properti `innerText` (untuk meredam virus menjadi teks biasa), BUKAN `innerHTML` (yang akan mengeksekusi virus tersebut)."
+                ],
+                code: `<!DOCTYPE html>\n<html>\n<head>\n  <script src="https://cdn.tailwindcss.com"><\/script>\n</head>\n<body class="bg-slate-50 flex flex-col items-center justify-center h-screen gap-6 p-6">\n\n  <div class="w-full max-w-sm p-6 border-l-4 border-red-500 bg-red-50 rounded-xl shadow-sm">\n    <h4 class="text-red-800 font-black text-sm uppercase tracking-wider mb-3 flex items-center gap-2">\n        <span>🚨 BERBAHAYA (innerHTML)</span>\n    </h4>\n    <p class="text-xs text-red-900 font-mono leading-relaxed opacity-90">\n        kotak.innerHTML = ketikan_hacker;<br>\n        // ❌ Browser mengira ketikan ini adalah kode HTML/JS resmi yang harus dieksekusi. VIRUS MELEDAK!\n    </p>\n  </div>\n\n  <div class="w-full max-w-sm p-6 border-l-4 border-emerald-500 bg-emerald-50 rounded-xl shadow-sm">\n    <h4 class="text-emerald-800 font-black text-sm uppercase tracking-wider mb-3 flex items-center gap-2">\n        <span>✅ AMAN (innerText)</span>\n    </h4>\n    <p class="text-xs text-emerald-900 font-mono leading-relaxed opacity-90">\n        kotak.innerText = ketikan_hacker;<br>\n        // ✔️ Browser meredam/membuang fungsi kodenya dan menampilkannya HANYA sebagai teks bacaan biasa yang bisu.\n    </p>\n  </div>\n\n</body>\n</html>`,
+                quizzes: [
+                    { q: "Apa kepanjangan dan maksud dari pilar 'I' dalam CIA Triad?", a: "Integrity (Keutuhan). Artinya data surat cinta Anda yang dikirim lewat internet tidak boleh dicoret-coret atau diubah isinya di tengah jalan oleh hacker/kurir nakal." },
+                    { q: "Mengapa properti 'innerHTML' sangat berbahaya jika disandingkan dengan kolom input pengguna (user input)?", a: "Karena innerHTML memaksa browser untuk mengeksekusi tag (seperti <img> atau skrip) dari ketikan pengguna, membuka celah masuknya serangan Cross-Site Scripting (XSS)." }
+                ],
+                homework: [
+                    "Cara Kerja: Cari berita di Google dengan kata kunci 'kasus kebocoran data di Indonesia'.",
+                    "Cara Kerja: Pilih satu kasus, baca artikelnya. Apakah kasus tersebut melanggar Confidentiality (Data Rahasia Bocor), atau Availability (Server mati di-DDoS)? Tulis analisanya."
+                ]
+            },
+            {
+                id: 19, type: "html", phase: "Fase 3: Pembangunan Web Frontend & UI/UX", title: "Tools Recon Dasar: Nmap & Wireshark", duration: "60 Menit",
+                objectives: [
+                    "Memahami fungsi network scanning (Nmap) & packet analysis (Wireshark).",
+                    "Mengetahui bahwa alat ini digunakan tim keamanan (Defenders) untuk mencari lubang jaringannya sendiri."
+                ],
+                definitions: [
+                    { term: "Wireshark", desc: "Mikroskop Kabel Internet. Alat yang bisa merekam dan melihat isi 'kotak paket' data yang sedang terbang melayang di udara (WiFi) atau di dalam kabel LAN Anda." },
+                    { term: "Nmap", desc: "Satpam Pengecek Gembok Pintu. Alat untuk mengetuk semua pintu (Port) di sebuah rumah (Server) untuk melihat pintu mana yang lupa dikunci oleh pemiliknya." },
+                    { term: "Port", desc: "Pintu masuk virtual ke dalam sebuah server. Contoh: Port 80 khusus untuk pintu masuk Web (HTTP), Port 22 khusus untuk pintu Remote akses teknisi." }
+                ],
+                paragraphs: [
+                    "Di dunia Cybersecurity, Anda tidak bisa bertahan jika Anda buta terhadap lingkungan Anda sendiri. Wireshark dan Nmap adalah dua alat mata-mata legal yang wajib Anda ketahui.",
+                    "Bayangkan server Anda adalah sebuah Rumah Kos. Nmap digunakan untuk mengelilingi rumah tersebut dan mengecek apakah pintu depan (Port 80 - Web), jendela belakang (Port 21 - FTP), atau garasi (Port 3306 - Database) ada yang tidak terkunci.",
+                    "Sementara Wireshark digunakan untuk mencegat obrolan kurir yang lewat di depan rumah. Jika password pelanggan dikirimkan kurir dalam teks telanjang tanpa enkripsi (HTTPS), Wireshark bisa membacanya dengan sangat mudah!"
+                ],
+                code: `<!DOCTYPE html>\n<html>\n<head>\n  <script src="https://cdn.tailwindcss.com"><\/script>\n</head>\n<body class="bg-slate-900 flex flex-col items-center justify-center h-screen p-6 text-white">\n\n  <div class="w-full max-w-md p-6 bg-slate-800 border border-slate-700 rounded-2xl shadow-2xl">\n    <h3 class="text-emerald-400 font-mono text-sm font-bold mb-4 border-b border-slate-700 pb-2"># SIMULASI NMAP SCAN</h3>\n    <div class="font-mono text-xs text-slate-300 leading-loose">\n        <span class="text-fuchsia-400">root@skale:~#</span> nmap -sV localhost<br>\n        Starting Nmap 7.92 ( https://nmap.org )<br><br>\n        PORT     STATE  SERVICE<br>\n        <span class="text-emerald-400">80/tcp   open   http</span> (Pintu Web Terbuka)<br>\n        <span class="text-rose-400">3306/tcp open   mysql</span> (BAHAYA: Pintu Kulkas Database Terbuka ke Publik!)<br>\n    </div>\n    \n    <div class="mt-6 p-4 bg-slate-950 rounded-xl border border-red-500/30">\n        <p class="text-xs text-rose-300 font-medium">Solusi: Tim Defender harus segera menutup Port 3306 dari akses publik dan membatasinya hanya untuk akses lokal.</p>\n    </div>\n  </div>\n\n</body>\n</html>`,
+                quizzes: [
+                    { q: "Apa fungsi utama dari alat bernama Nmap?", a: "Untuk memindai (scanning) dan memetakan port/pintu mana saja yang terbuka di dalam sebuah server atau jaringan." }
+                ],
+                homework: [
+                    "Cara Kerja: Cari tahu di Google apa bedanya HTTP dan HTTPS.",
+                    "Cara Kerja: Tulis di buku catatan mengapa login menggunakan koneksi HTTP (tanpa 'S') sangat berbahaya dan rentan disadap oleh Wireshark."
+                ]
+            },
+            {
+                id: 20, type: "html", phase: "Fase 3: Pembangunan Web Frontend & UI/UX", title: "Browser Dev Tools & Security-Conscious", duration: "60 Menit",
+                objectives: [
+                    "Mengenal fungsi tab 'Console' dan 'Elements' pada Browser Developer Tools.",
+                    "Memahami pentingnya tidak membocorkan data rahasia (seperti Kunci API) di barisan kode Frontend."
+                ],
+                definitions: [
+                    { term: "Browser Dev Tools", desc: "Mesin Sinar-X Web. Fitur tersembunyi di browser (F12 atau Klik Kanan -> Inspect) yang membongkar kerangka tubuh website." },
+                    { term: "Frontend Expose", desc: "Kesalahan fatal pemula yang menaruh kunci rahasia/password langsung di kode JavaScript Frontend (yang bisa dibaca oleh semua orang). Rahasia HARUS disimpan di Backend (Dapur Tertutup)." }
+                ],
+                paragraphs: [
+                    "Kembali ke analogi Restoran. Frontend adalah ruang makan tempat pelanggan duduk. Backend adalah dapur ber-AC yang dikunci pintunya.",
+                    "Ingat: SEMUA kode HTML, CSS, dan JS yang Anda tulis untuk Frontend akan DIUNDUH ke HP pelanggan. Artinya, jika Anda mengetik Kunci Brankas di dalam kode Frontend Anda, setiap pelanggan bisa melihatnya dengan fitur 'Inspect Element'.",
+                    "Developer Tools adalah pisau bermata dua. Sangat bagus untuk membasmi 'kutu' (debugging) saat Anda merakit web, tetapi juga sering dimanfaatkan hacker untuk mengintip struktur kelemahan bangunan Anda."
+                ],
+                code: `<!DOCTYPE html>\n<html>\n<head>\n  <script src="https://cdn.tailwindcss.com"><\/script>\n</head>\n<body class="bg-slate-900 flex flex-col items-center justify-center h-screen p-6 text-white">\n\n  <div class="w-full max-w-md p-6 bg-slate-800 border border-slate-700 rounded-2xl shadow-2xl">\n    <h3 class="text-rose-400 font-mono text-sm font-bold mb-4 border-b border-slate-700 pb-2"># CONTOH KEBOCORAN FRONTEND</h3>\n    <div class="font-mono text-xs text-slate-300 leading-loose">\n        <span class="text-fuchsia-400">const</span> API_KEY = <span class="text-amber-300">"rahasia_admin_123_jangan_sebar!"</span>;\n        <br><br>\n        <span class="text-slate-500">// Bencana! Kode di atas diketik langsung di file script.js Frontend.</span><br>\n        <span class="text-slate-500">// Siapapun yang menekan F12 di browser bisa mencuri kunci API ini.</span>\n    </div>\n    \n    <div class="mt-6 p-4 bg-slate-950 rounded-xl border border-emerald-500/30">\n        <p class="text-xs text-emerald-300 font-medium">Solusi: Pindahkan pengolahan API KEY tersebut ke Server (Backend) di mana pintu dapurnya tergembok rapat dan tidak bisa di-'Inspect Element'.</p>\n    </div>\n  </div>\n\n</body>\n</html>`,
+                quizzes: [
+                    { q: "Mengapa menyimpan Password Database di dalam file JavaScript frontend adalah kesalahan besar?", a: "Karena seluruh file frontend diunduh oleh browser pengguna. Pengguna bisa membuka 'View Page Source' atau menekan F12 (Dev Tools) dan membaca tulisan password tersebut dengan sangat mudah." }
+                ],
+                homework: [
+                    "Cara Kerja: Buka halaman web kampus atau berita favorit Anda.",
+                    "Cara Kerja: Klik Kanan, pilih 'Inspect' atau 'Inspeksi'. Buka tab 'Console'.",
+                    "Cara Kerja: Adakah teks peringatan berwarna merah atau kuning di sana? Itu adalah jejak eror kelupaan si programmer aslinya."
+                ]
+            },
+            {
+                id: 21, type: "html", phase: "Fase 3: Pembangunan Web Frontend & UI/UX", title: "Capstone Planning (Arsitek Mega Proyek)", duration: "60 Menit",
+                objectives: [
+                    "Merencanakan pembuatan aplikasi web nyata (Capstone Project) dari titik nol.",
+                    "Memecah masalah besar (bikin web utuh) menjadi kotak tugas-tugas harian yang kecil dan realistis (Dekomposisi)."
+                ],
+                definitions: [
+                    { term: "Capstone Project", desc: "Tugas Akhir Masterpiece. Portofolio karya nyata yang membuktikan bahwa Anda tidak hanya jago teori, tapi bisa merakit satu aplikasi penuh dari A sampai Z. Berguna untuk dipamerkan ke klien/HRD." },
+                    { term: "Task Breakdown", desc: "Membelah Gajah. Anda tidak bisa makan gajah sekaligus. Anda memotongnya jadi bagian kecil (Hari 1: Setup HTML, Hari 2: Bikin Tombol Login, Hari 3: Koneksi Kulkas Data)." }
+                ],
+                paragraphs: [
+                    "Teori dan latihan isolasi selesai! Sekarang Anda akan memulai Proyek Capstone: Sebuah website personal yang bisa berupa Portofolio Pribadi, Aplikasi Kasir sederhana, atau Pencatat Habit Harian.",
+                    "Langkah pertama bukanlah membuka VS Code. Langkah pertama adalah mengambil secarik kertas (atau Figma).",
+                    "Anda harus menggambar User Flow-nya. Berapa banyak halaman yang dibutuhkan? Apa saja warna utamanya? Apakah butuh sistem login satpam? Merencanakan dengan matang akan menghemat 50% waktu Anda saat koding nanti."
+                ],
+                code: `<!DOCTYPE html>\n<html>\n<head>\n  <script src="https://cdn.tailwindcss.com"><\/script>\n</head>\n<body class="bg-indigo-50 flex items-center justify-center h-screen p-6">\n\n  <div class="bg-white p-8 rounded-3xl shadow-xl w-full max-w-sm border-2 border-indigo-100">\n    <h3 class="text-2xl font-black text-indigo-900 mb-6 text-center">Rencana Capstone</h3>\n    \n    <div class="space-y-4">\n        <label class="flex items-center gap-3 p-3 bg-slate-50 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-100 transition-colors">\n            <input type="checkbox" class="w-5 h-5 text-indigo-600 rounded" checked>\n            <span class="text-sm font-bold text-slate-700 line-through">1. Sketsa Kertas (Wireframe)</span>\n        </label>\n        \n        <label class="flex items-center gap-3 p-3 bg-slate-50 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-100 transition-colors">\n            <input type="checkbox" class="w-5 h-5 text-indigo-600 rounded">\n            <span class="text-sm font-bold text-slate-700">2. Styling HTML & Tailwind</span>\n        </label>\n        \n        <label class="flex items-center gap-3 p-3 bg-slate-50 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-100 transition-colors">\n            <input type="checkbox" class="w-5 h-5 text-indigo-600 rounded">\n            <span class="text-sm font-bold text-slate-700">3. Interaksi JavaScript DOM</span>\n        </label>\n        \n        <label class="flex items-center gap-3 p-3 bg-slate-50 border border-slate-200 rounded-xl cursor-pointer hover:bg-slate-100 transition-colors">\n            <input type="checkbox" class="w-5 h-5 text-indigo-600 rounded">\n            <span class="text-sm font-bold text-slate-700">4. Menghubungkan Kulkas Data</span>\n        </label>\n    </div>\n  </div>\n\n</body>\n</html>`,
+                quizzes: [
+                    { q: "Mengapa kita tidak boleh langsung membuka editor kode (VS Code) di hari pertama pembuatan aplikasi baru?", a: "Karena seperti membangun rumah tanpa blueprint arsitek, struktur kodingan akan berantakan, membingungkan, dan harus dibongkar ulang di tengah jalan akibat perubahan desain yang tidak terencana." }
+                ],
+                homework: [
+                    "Cara Kerja: Tentukan tema proyek (Portofolio CV, Aplikasi Kasir, Pencatat Buku, dsb).",
+                    "Cara Kerja: Buka Figma dan buatlah desain bentuk kerangka kasarnya (Wireframe).",
+                    "Cara Kerja: Tentukan 2 warna utama (Primary dan Secondary) yang akan menjadi tema proyek Anda."
+                ]
+            },
+            {
+                id: 22, type: "html", phase: "Fase 3: Pembangunan Web Frontend & UI/UX", title: "Capstone Build Session 1", duration: "60 Menit",
+                objectives: [
+                    "Membangun tulang rangka (HTML) berdasarkan sketsa desain yang sudah disetujui.",
+                    "Melatih *Muscle Memory* atau ingatan jari dalam mengetik tag-tag HTML utama."
+                ],
+                definitions: [
+                    { term: "Sprint", desc: "Lari Jarak Pendek. Sesi fokus tingkat tinggi di mana Anda menundukkan kepala, mematikan notifikasi media sosial, dan mengetik kode berjam-jam tanpa gangguan." },
+                    { term: "Semantic HTML", desc: "Pemilihan batu bata HTML yang tepat makna. Jangan gunakan <button> jika itu sebenarnya adalah tautan pindah halaman (Gunakan tag <a>)." }
+                ],
+                paragraphs: [
+                    "Ini adalah sesi lari maraton yang sesungguhnya. Mentor hanya akan mendampingi sebagai mandor pelindung. Andalah koki utamanya. Berhentilah jika terjadi error, namun cobalah pecahkan sendiri terlebih dahulu.",
+                    "Fokus hari ini: Cukup buat blok-blok kotaknya saja pakai HTML dan batas garis (border). Jangan buang waktu memikirkan gradasi warna atau efek animasi membayang. Jika tulangnya bengkok, kulit cantik CSS tak akan menyelamatkannya."
+                ],
+                code: `<!DOCTYPE html>\n<html>\n<head>\n  <script src="https://cdn.tailwindcss.com"><\/script>\n</head>\n<body class="bg-white p-10">\n\n  <!-- Area Kerja Kasar Sprint 1: Fokus pada Penempatan Tata Letak (Grid/Flexbox) -->\n  <div class="border-4 border-dashed border-slate-300 p-8 rounded-2xl flex flex-col gap-6 text-center">\n    \n    <!-- Placeholder Header -->\n    <div class="h-16 bg-slate-100 border-2 border-slate-300 rounded-xl flex items-center justify-center text-slate-500 font-bold">\n        [ KOTAK MENU NAVIGASI ]\n    </div>\n    \n    <!-- Placeholder Konten -->\n    <div class="h-64 bg-indigo-50 border-2 border-indigo-200 rounded-xl flex items-center justify-center text-indigo-400 font-bold">\n        [ AREA KONTEN UTAMA - TEMPAT TULISAN/GAMBAR ]\n    </div>\n    \n    <!-- Placeholder Footer -->\n    <div class="h-12 bg-slate-100 border-2 border-slate-300 rounded-xl flex items-center justify-center text-slate-500 font-bold">\n        [ KOTAK FOOTER BAWAH ]\n    </div>\n    \n  </div>\n\n</body>\n</html>`,
+                quizzes: [
+                    { q: "Apa kesalahan terbesar saat fase awal koding antarmuka UI?", a: "Terlalu fokus menghias estetika warna (CSS) kecil-kecilan sebelum tata letak posisi struktur utamanya (HTML layout) berdiri kokoh." }
+                ],
+                homework: [
+                    "Cara Kerja: Lanjutkan pengerjaan koding HTML Capstone Anda dari rumah.",
+                    "Cara Kerja: Pastikan struktur kerangka sudah minimal 80% mirip dengan kerangka gambar Figma Anda."
+                ]
+            },
+            {
+                id: 23, type: "html", phase: "Fase 3: Pembangunan Web Frontend & UI/UX", title: "Capstone Build Session 2 + Polish", duration: "60 Menit",
+                objectives: [
+                    "Memberikan pewarnaan, ruang bernapas, dan estetika premium menggunakan Tailwind CSS.",
+                    "Memastikan tampilan desain responsif (tidak berantakan saat dibuka di HP kecil)."
+                ],
+                definitions: [
+                    { term: "Responsiveness (Responsif)", desc: "Sifat bunglon sebuah website. Kemampuan website untuk menyesuaikan ukuran dan menyusun ulang letaknya secara otomatis ketika layarnya menyusut menjadi ukuran layar Handphone." },
+                    { term: "Padding / Margin Check", desc: "Memastikan ruang kosong (Whitespace) yang kita bahas di Pertemuan 6 benar-benar diterapkan secara matematis ke dalam kode (p-4, m-2)." }
+                ],
+                paragraphs: [
+                    "Tulang (HTML) Anda sudah rapi. Sekarang saatnya menyewa penata rias (Tailwind CSS) dan menyuntikkan aliran listrik (Interaksi JS).",
+                    "Gunakan referensi warna dari desain Anda. Fokus pada kelembutan sudut tombol (`rounded-xl`), bayangan yang halus (`shadow-lg`), dan ukuran font yang kuat kontras hierarkinya.",
+                    "Satu hal paling mematikan: Website Anda PASTI akan diakses 80% dari HP. Jangan pernah merancang web yang terlihat bagus di layar laptop lebar namun menumpuk dan tumpang-tindih saat dibuka di layar HP. Gunakan awalan `md:` (Medium breakpoint) di Tailwind untuk mengakali ini."
+                ],
+                code: `<!DOCTYPE html>\n<html>\n<head>\n  <script src="https://cdn.tailwindcss.com"><\/script>\n</head>\n<body class="bg-slate-100 flex items-center justify-center h-screen p-6">\n\n  <!-- Responsif: Akan menumpuk ke bawah (flex-col) di HP, tapi bersebelahan (md:flex-row) di Laptop -->\n  <div class="bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden flex flex-col md:flex-row max-w-2xl w-full">\n    \n    <!-- Bagian Kiri (Aksen Visual) -->\n    <div class="bg-navy-800 p-8 md:w-2/5 flex flex-col justify-center items-center text-center">\n        <div class="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center text-3xl mb-4">🚀</div>\n        <h2 class="text-white font-black text-xl mb-2">Akselerasi</h2>\n        <p class="text-navy-200 text-xs leading-relaxed">Website ini menyesuaikan ukuran layarnya bagai bunglon.</p>\n    </div>\n    \n    <!-- Bagian Kanan (Formulir) -->\n    <div class="p-8 md:p-10 md:w-3/5 flex flex-col justify-center">\n        <h3 class="text-slate-800 font-black text-xl mb-6">Bergabung Sekarang</h3>\n        <input type="text" placeholder="Ketik Email..." class="w-full bg-slate-50 border border-slate-200 p-3 rounded-xl mb-4 focus:outline-none focus:border-navy-500 text-sm">\n        <button class="w-full bg-emerald-500 text-white font-bold py-3.5 rounded-xl hover:bg-emerald-600 transition-colors shadow-md">Daftar Akun</button>\n    </div>\n\n  </div>\n\n</body>\n</html>`,
+                quizzes: [
+                    { q: "Apa fungsi penambahan awalan 'md:' (contoh: md:flex-row) pada class Tailwind?", a: "Itu adalah pengatur responsif. Artinya: 'Tolong terapkan kelas ini HANYA JIKA ukuran layarnya berukuran Medium (layar Tablet/Laptop) ke atas. Jika layar HP, abaikan'." }
+                ],
+                homework: [
+                    "Cara Kerja: Poles web capstone Anda dengan warna (CSS).",
+                    "Cara Kerja: Kecilkan jendela (window) browser Google Chrome Anda perlahan-lahan menyerupai ukuran sempit layar HP. Pastikan tidak ada elemen terpotong ke samping yang mengharuskan Anda menggulung layar ke kiri/kanan."
+                ]
+            },
+            {
+                id: 24, type: "html", phase: "Fase 3: Pembangunan Web Frontend & UI/UX", title: "FINAL: Presentasi + Cerdas Cermat", duration: "60 Menit",
+                objectives: [
+                    "Melatih kemampuan komunikasi teknis (*Public Speaking*) ke orang awam.",
+                    "Mendemonstrasikan hasil aplikasi *Frontend* utuh dari nol hingga menjadi desain hidup."
+                ],
+                definitions: [
+                    { term: "Demo Day", desc: "Hari Penghakiman sekaligus Pameran. Saatnya berdiri tegak (secara virtual/langsung) untuk mendemonstrasikan kebolehan logika, kerapian kodingan, dan estetika desain aplikasi Anda di depan audiens/mentor." }
+                ],
+                paragraphs: [
+                    "Kode Anda sangat rapi. Desain Anda sangat mewah. Tapi tahukah Anda? Kemampuan teknis yang luar biasa tidak ada gunanya jika Anda tidak bisa mengomunikasikannya kepada orang yang mau menggaji Anda (Klien/HRD).",
+                    "Hari ini bukan hari belajar. Hari ini Anda akan presentasi layaknya seorang profesional. Ceritakan masalah apa yang coba dipecahkan oleh web Anda? Kenapa warna biru yang dipilih? Dan bagian kodingan HTML/JS mana yang membuat Anda frustasi dan bagaimana cara Anda memperbaikinya?",
+                    "Mentor hanya akan duduk, mendengarkan, dan mengevaluasi kedewasaan berpikir (Problem-solving) Anda."
+                ],
+                code: `<!DOCTYPE html>\n<html>\n<head>\n  <script src="https://cdn.tailwindcss.com"><\/script>\n</head>\n<body class="bg-gradient-to-br from-navy-900 to-indigo-900 flex items-center justify-center h-screen p-6">\n\n  <div class="text-center p-12 bg-white/10 backdrop-blur-md rounded-[2.5rem] border border-white/20 shadow-2xl max-w-md w-full relative overflow-hidden">\n    <!-- Cahaya dekoratif belakang -->\n    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-32 bg-emerald-500/30 rounded-full blur-3xl"></div>\n    \n    <div class="text-6xl mb-6 relative z-10">🏆</div>\n    <h1 class="text-3xl font-black text-white mb-2 relative z-10 tracking-tight">FRONTEND LULUS!</h1>\n    <p class="text-indigo-200 font-medium text-sm leading-relaxed relative z-10">Kini Anda telah pantas menyandang gelar Junior Frontend Developer.</p>\n  </div>\n\n</body>\n</html>`,
+                quizzes: [
+                    { q: "Evaluasi Lisan: Praktik Presentasi", a: "Fokus pada cara penyampaian, kepercayaan diri, dan kejelasan penjelasan." }
+                ],
+                homework: [
+                    "Cara Kerja: Istirahatlah dengan tenang, Anda telah melalui bulan yang berat.",
+                    "Cara Kerja: Kuatkan mental. Bulan ke-4 kita akan masuk ke wilayah Backend (Mesin Belakang), tempat pengolahan data asli yang abstrak dan sarat akan isu keamanan."
+                ]
+            },
+
+            // BULAN 4 - BACKEND, DATABASE & KEAMANAN SIBER (25-32)
+            {
+                id: 25, type: "html", phase: "Fase 4: Backend, Database & Keamanan Siber", title: "Intro to Database (Supabase)", duration: "60 Menit",
+                objectives: [
+                    "Paham perbedaan fatal antara memori sementara (Variabel JS) vs memori permanen (Database).",
+                    "Mampu menavigasi antarmuka Supabase, membuat Table (Rak) baru, dan mengatur tipe kolom."
+                ],
+                definitions: [
+                    { term: "Database (Basis Data)", desc: "Kulkas Permanen. Tempat penyimpanan arsip sejati. Kalau Anda menyimpan status pesanan belanja hanya menggunakan Variabel JS, begitu browser di-refresh, pesanannya lenyap. Database menyelamatkannya ke dalam hardisk." },
+                    { term: "BaaS (Backend as a Service)", desc: "Dapur Instan Sewaan. Supabase adalah penyedia layanan BaaS. Kita tidak perlu pusing merakit server fisik dan memasang kabel di rumah. Semuanya sudah siap sewa secara online gratis." },
+                    { term: "Table (Tabel)", desc: "Format buku besar / Rak spesifik di dalam kulkas. Konsepnya 100% sama persis dengan Kolom dan Baris pada aplikasi Microsoft Excel." }
+                ],
+                paragraphs: [
+                    "Aplikasi Web Anda sekarang sangat indah, tetapi mengidap amnesia berat. Jika Anda mengetik catatan 'Tugas Mandi' di To-Do List yang sudah Anda rancang, lalu Anda merestart laptop... catatan itu musnah. Kenapa?",
+                    "Karena data itu hanya tersimpan di memori sementara (RAM) browser. Untuk membangun sistem sekelas Gojek, kita butuh Kulkas Permanen (Database) yang tidak akan lupa meskipun listrik mati.",
+                    "Kita tidak akan merakit server dari nol. Kita menggunakan alat tempur bernama 'Supabase'. Di dalamnya, kita akan membuat Rak (Table) berwujud Excel raksasa khusus untuk menampung barisan catatan atau data pengguna."
+                ],
+                code: `<!DOCTYPE html>\n<html>\n<head>\n  <script src="https://cdn.tailwindcss.com"><\/script>\n</head>\n<body class="bg-slate-50 p-6 flex items-center justify-center h-screen">\n\n  <div class="bg-white w-full max-w-lg p-8 rounded-3xl shadow-lg border border-slate-200">\n    <h3 class="font-black text-navy-800 mb-6 text-sm flex items-center gap-2">\n        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>\n        Ilustrasi Tabel Database 'Daftar_Pengguna'\n    </h3>\n    \n    <div class="overflow-x-auto">\n        <table class="min-w-full text-left text-sm border-collapse">\n          <thead>\n            <tr class="bg-slate-50 text-slate-500 uppercase tracking-widest text-[10px] font-bold">\n              <th class="p-4 border-b-2 border-slate-200 rounded-tl-xl">Kunci ID (Unik)</th>\n              <th class="p-4 border-b-2 border-slate-200">Nama Akun</th>\n              <th class="p-4 border-b-2 border-slate-200">Email</th>\n            </tr>\n          </thead>\n          <tbody class="text-slate-700 font-medium">\n            <tr class="hover:bg-slate-50 transition-colors">\n              <td class="p-4 border-b border-slate-100 font-mono text-xs text-slate-400">c9f2-1a</td>\n              <td class="p-4 border-b border-slate-100">Raditya D.</td>\n              <td class="p-4 border-b border-slate-100 text-indigo-600">radit@email.com</td>\n            </tr>\n            <tr class="hover:bg-slate-50 transition-colors">\n              <td class="p-4 border-b border-slate-100 font-mono text-xs text-slate-400">x7p1-4b</td>\n              <td class="p-4 border-b border-slate-100">Budi Santoso</td>\n              <td class="p-4 border-b border-slate-100 text-indigo-600">budi@email.com</td>\n            </tr>\n          </tbody>\n        </table>\n    </div>\n    <p class="text-[10px] text-slate-400 mt-4 text-center">Data di atas tersimpan selamanya di mesin luar negeri.</p>\n  </div>\n\n</body>\n</html>`,
+                quizzes: [
+                    { q: "Apa resiko finansial yang terjadi jika toko online Amazon hanya mengandalkan Variabel JavaScript (tanpa Database) untuk menyimpan troli belanja pengguna?", a: "Setiap kali pengguna menutup tab browser atau sinyalnya hilang, seluruh isi troli akan mereset ke nol. Amazon akan kehilangan penjualan triliunan dolar hanya karena data amnesia." }
+                ],
+                homework: [
+                    "Cara Kerja: Masuk kembali (Login) ke supabase.com.",
+                    "Cara Kerja: Klik tombol 'New Project' untuk menyewa 'Kulkas Dapur' (Pilih server terdekat seperti Singapore). Proses ini bisa memakan waktu penyetelan 2-3 menit.",
+                    "Cara Kerja: Buka tab 'Table Editor', buatlah 1 Tabel baru bernama 'tugas_pribadi' yang berisi kolom: teks_tugas (tipe Text) dan status_selesai (tipe Boolean/Centang)."
+                ]
+            },
+            {
+                id: 26, type: "html", phase: "Fase 4: Backend, Database & Keamanan Siber", title: "C.R.U.D & Manual Database Entry", duration: "60 Menit",
+                objectives: [
+                    "Memahami 4 aksi absolut dalam dunia Database: C.R.U.D.",
+                    "Mampu membedah fungsionalitas aplikasi dunia nyata (seperti Gojek) berdasarkan prinsip operasi CRUD."
+                ],
+                definitions: [
+                    { term: "CRUD", desc: "Empat hukum fundamental segala jenis aplikasi: Create (Menambah data), Read (Membaca/Melihat data), Update (Mengubah data lama), Delete (Menghapus data)." },
+                    { term: "Create (C)", desc: "Aksi Menulis Buku Besar. (Contoh: Mengetik cuitan X/Twitter baru dan memencet tombol Post)." },
+                    { term: "Read (R)", desc: "Aksi Membaca Buku. (Contoh: Menarik layar X/Twitter ke bawah untuk me-refresh dan membaca cuitan orang lain)." },
+                    { term: "Update (U)", desc: "Aksi Tip-ex Tulisan. (Contoh: Mengganti foto profil Instagram dari foto lama menjadi foto liburan terbaru)." },
+                    { term: "Delete (D)", desc: "Aksi Merobek Kertas. (Contoh: Menghapus komentar masa lalu yang memalukan di Facebook)." }
+                ],
+                paragraphs: [
+                    "Tidak peduli apakah aplikasi itu berharga 10 Ribu atau 100 Triliun Rupiah, pada intinya 95% proses yang mereka lakukan pada mesin Database HANYALAH proses C.R.U.D.",
+                    "Mari bedah aplikasi Gojek: Anda mengetikkan pesanan martabak (Create order). Driver membuka layar untuk melihat daftar pesanan masuk (Read order). Driver menerima pesanan sehingga statusnya berubah dari 'Mencari' menjadi 'Menuju Resto' (Update order). Anda membatalkan pesanan (Delete order).",
+                    "Hari ini kita akan mengoperasikan keempat tindakan ini secara manual, seperti pegawai kasir konvensional, langsung dari dalam dasbor pengelola Tabel Supabase Anda."
+                ],
+                code: `<!DOCTYPE html>\n<html>\n<head>\n  <script src="https://cdn.tailwindcss.com"><\/script>\n</head>\n<body class="bg-slate-50 flex flex-col md:flex-row items-center justify-center h-screen gap-4 p-6">\n\n  <div class="w-full md:w-auto bg-emerald-100 text-emerald-800 px-8 py-5 rounded-3xl font-black text-xl shadow-sm text-center border-2 border-emerald-200 hover:scale-105 transition-transform cursor-default">\n    CREATE <span class="block text-[10px] font-bold text-emerald-600 mt-1 uppercase tracking-widest">Membuat</span>\n  </div>\n  \n  <div class="w-full md:w-auto bg-blue-100 text-blue-800 px-8 py-5 rounded-3xl font-black text-xl shadow-sm text-center border-2 border-blue-200 hover:scale-105 transition-transform cursor-default">\n    READ <span class="block text-[10px] font-bold text-blue-600 mt-1 uppercase tracking-widest">Membaca</span>\n  </div>\n  \n  <div class="w-full md:w-auto bg-amber-100 text-amber-800 px-8 py-5 rounded-3xl font-black text-xl shadow-sm text-center border-2 border-amber-200 hover:scale-105 transition-transform cursor-default">\n    UPDATE <span class="block text-[10px] font-bold text-amber-600 mt-1 uppercase tracking-widest">Mengubah</span>\n  </div>\n  \n  <div class="w-full md:w-auto bg-rose-100 text-rose-800 px-8 py-5 rounded-3xl font-black text-xl shadow-sm text-center border-2 border-rose-200 hover:scale-105 transition-transform cursor-default">\n    DELETE <span class="block text-[10px] font-bold text-rose-600 mt-1 uppercase tracking-widest">Menghapus</span>\n  </div>\n\n</body>\n</html>`,
+                quizzes: [
+                    { q: "Ketika Anda mengganti kata sandi (password) lama menjadi kata sandi yang baru, itu termasuk tindakan operasi apa?", a: "UPDATE (Mengubah/Memperbarui). Karena Anda menimpa data yang sudah ada sebelumnya dengan data yang baru." }
+                ],
+                homework: [
+                    "Cara Kerja: Buka Tabel 'tugas_pribadi' yang Anda buat di dalam Supabase pada sesi sebelumnya.",
+                    "Cara Kerja: Lakukan operasi CREATE secara manual. Klik tombol sisipkan baris baru (Insert row), ketikkan teks secara manual, lalu simpan.",
+                    "Cara Kerja: Cobalah lakukan operasi DELETE (Menghapus) salah satu baris tugas yang baru saja Anda buat."
+                ]
+            },
+            {
+                id: 27, type: "html", phase: "Fase 4: Backend, Database & Keamanan Siber", title: "API Fetch & Menghubungkan Frontend", duration: "60 Menit",
+                objectives: [
+                    "Melakukan aksi pamungkas penyatuan dunia (*Full-stack*): Menyambungkan HTML (Frontend) dengan Database Supabase (Backend).",
+                    "Memahami syntax Fetch API (Perintah memanggil Pelayan)."
+                ],
+                definitions: [
+                    { term: "Fetch / Supabase Client", desc: "Mantra Javascript Pemasang Pipa. Kode perintah yang berfungsi memanggil Pelayan (API) lalu berkata: 'Eh Pelayan, tolong lari ke Kulkas Supabase, ambil semua daftar baris tugas, bawa kembali, lalu cetak isi datanya di atas layar meja ini'." },
+                    { term: "API Key", desc: "Kunci Master (Master Key) unik sepanjang puluhan karakter acak. Kunci ini harus dibawa oleh Pelayan (Fetch) saat mengetuk pintu Database. Tanpa kunci ini, Dapur Server Supabase tidak akan mau membuka pintunya." }
+                ],
+                paragraphs: [
+                    "Inilah keajaibannya. Kita akan menyatukan kedua sisi jembatan! Halaman Web HTML statis yang Anda desain susah payah, kini akan resmi berkomunikasi lintas negara menuju Kulkas Supabase.",
+                    "Prosesnya menggunakan pelayan tak kasat mata bernama `Fetch` (Atau bisa juga memakai pustaka `Supabase Client`). Pelayan ini bekerja dengan sangat cepat.",
+                    "Anda memberinya URL alamat spesifik (Domain) menuju proyek Supabase Anda dan memberikan Kunci Brankas (API Key). Pelayan akan berlari membukakan pintunya, meraup data (operasi READ), dan memberikannya kembali ke halaman web Anda untuk dihias."
+                ],
+                code: `<!DOCTYPE html>\n<html>\n<head>\n  <script src="https://cdn.tailwindcss.com"><\/script>\n</head>\n<body class="bg-slate-900 p-8 flex items-center justify-center h-screen">\n\n  <div class="bg-slate-950 p-6 rounded-2xl border border-slate-700 shadow-2xl font-mono text-[11px] sm:text-xs leading-loose w-full max-w-lg overflow-x-auto">\n    \n    <div class="mb-4">\n        <span class="text-slate-500 block"># 1. Bekali Pelayan dengan Kunci Master Rahasia (Ambil dari .env)</span>\n        <span class="text-fuchsia-400">const</span> supabase = supabase.createClient(<span class="text-amber-300">'URL_SUPABASE'</span>, <span class="text-amber-300">'KUNCI_API_ANDA'</span>);\n    </div>\n\n    <div class="mb-4">\n        <span class="text-slate-500 block"># 2. Perintahkan Pelayan mengambil (READ) seluruh baris dari Rak 'Tugas'</span>\n        <span class="text-fuchsia-400">let</span> { data, error } = <span class="text-sky-400">await</span> supabase.from(<span class="text-amber-300">'Tugas'</span>).select(<span class="text-amber-300">'*'</span>);\n    </div>\n\n    <div>\n        <span class="text-slate-500 block"># 3. Makanan (Data) tiba! Sajikan ke atas console log</span>\n        console.log(<span class="text-amber-300">'Ini Isi Kulkas Anda:'</span>, data);\n    </div>\n\n  </div>\n\n</body>\n</html>`,
+                quizzes: [
+                    { q: "Pada perintah pengambilan data '.select('*')', apa arti teknis dari simbol Bintang (*) tersebut?", a: "Simbol Bintang adalah karakter liar (wildcard) yang diwarisi dari bahasa SQL. Artinya: 'Tolong pilih dan ambilkan SEMUA kolom tanpa terkecuali'." }
+                ],
+                homework: [
+                    "Cara Kerja: Di dalam Dasbor Supabase Anda, masuk ke menu roda gigi (Project Settings) -> API.",
+                    "Cara Kerja: Temukan URL proyek dan 'Project API Keys' (yang tertulis *anon* / *public*).",
+                    "Cara Kerja: Salin kedua teks panjang tersebut dan paste/simpan sementara di Notepad. Anda akan sangat membutuhkannya untuk capstone."
+                ]
+            },
+            {
+                id: 28, type: "html", phase: "Fase 4: Backend, Database & Keamanan Siber", title: "Autentikasi Aman (Satpam Pintu Dufan)", duration: "60 Menit",
+                objectives: [
+                    "Mengerti konsep sistem masuk (Login), daftar (Register), dan konsep Session (Gelang Sesi).",
+                    "Memahami mengapa merakit sistem Login sendiri (Manual) sangat berisiko fatal."
+                ],
+                definitions: [
+                    { term: "Authentication (Otentikasi)", desc: "Satpam Pemeriksa KTP. Penjaga gerbang utama yang bertugas memastikan bahwa orang yang mencoba masuk (berdasarkan kecocokan Email & Password) benar-benar terdaftar di dalam daftar tamu Database." },
+                    { term: "Session (Sesi)", desc: "Gelang Kertas Dufan. Setelah Anda lolos pemeriksaan KTP (Sukses Login), satpam akan mencap/memberi gelang sesi di browser Anda. Dengan gelang ini, saat Anda pindah antar halaman (misal ke Profil, lalu ke Beranda), Anda tidak akan ditanya password berulang kali." },
+                    { term: "Third-Party Auth", desc: "Menyewa Jasa Satpam Profesional. (Misalnya Login with Google / Supabase Auth). Daripada merekrut satpam dari nol, kita mendelegasikan tugas berat keamanan password ke sistem perusahaan raksasa yang sudah teruji aman dari peretasan." }
+                ],
+                paragraphs: [
+                    "Membuat form bertuliskan 'Email dan Password' itu perkara mudah. Namun menyimpan baris password tersebut secara aman di Database adalah neraka keamanan. Jika password pengguna dicuri karena sistem buatan kita lemah, kita akan dituntut secara hukum.",
+                    "Oleh karena itu, Developer Modern tidak pernah merakit gerbang keamanan (Auth) dari nol (kecuali untuk bank). Kita akan menyewa sistem Satpam bawaan Supabase yang sudah bersertifikat standar militer.",
+                    "Hebatnya lagi, satpam sewaan (Supabase Auth) ini bisa otomatis mengatur pembuatan Token Gelang Sesi (Cookies) dan mengirimkan e-mail otomatis jika pengguna mengklik 'Lupa Kata Sandi'!"
+                ],
+                code: `<!DOCTYPE html>\n<html>\n<head>\n  <script src="https://cdn.tailwindcss.com"><\/script>\n</head>\n<body class="bg-slate-50 flex items-center justify-center h-screen p-6">\n\n  <div class="bg-white p-8 rounded-[2rem] shadow-xl border border-slate-200 max-w-sm w-full text-center relative overflow-hidden">\n    <!-- Dekorasi Hiasan -->\n    <div class="absolute top-0 left-0 w-full h-2 bg-navy-800"></div>\n    \n    <div class="w-16 h-16 bg-navy-50 rounded-full flex items-center justify-center text-navy-800 mx-auto mb-6">\n        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8V7a4 4 0 00-8 0v4h8z"></path></svg>\n    </div>\n    \n    <h3 class="text-xl font-black text-navy-900 mb-6 tracking-tight">Gerbang Privat</h3>\n    \n    <div class="space-y-4 mb-8">\n        <input type="email" placeholder="Alamat Email..." class="w-full bg-slate-50 border border-slate-200 p-3.5 rounded-xl focus:outline-none focus:border-navy-500 focus:ring-1 focus:ring-navy-500 transition-all text-sm font-medium">\n        <input type="password" placeholder="Kata Sandi..." class="w-full bg-slate-50 border border-slate-200 p-3.5 rounded-xl focus:outline-none focus:border-navy-500 focus:ring-1 focus:ring-navy-500 transition-all text-sm font-medium">\n    </div>\n    \n    <button onclick="alert('Permintaan diteruskan ke Satpam Supabase. Jika cocok, Anda akan diberi Gelang Session rahasia.')" class="w-full bg-navy-800 text-white font-bold py-4 rounded-xl hover:bg-navy-900 transition-colors shadow-lg">\n        Masuk Ruangan\n    </button>\n  </div>\n\n</body>\n</html>`,
+                quizzes: [
+                    { q: "Apa resiko terbesar jika Anda memaksa merakit sistem penyimpanan kata sandi mandiri secara konvensional alih-alih menggunakan solusi Auth modern?", a: "Sistem rakitan manual rawan bocor, kata sandi bisa tercuri dalam bentuk teks terang (tanpa enkripsi hashing), dan jika web Anda diretas, privasi ribuan pelanggan Anda akan disebar ke ranah publik/dark-web." }
+                ],
+                homework: [
+                    "Cara Kerja: Di dasbor kiri Supabase, klik ikon dua orang ('Authentication').",
+                    "Cara Kerja: Masuk ke tab 'Users', lalu tambahkan satu identitas secara manual dengan mengklik tombol 'Add User'. Gunakan email palsu (contoh: test@test.com) untuk ujicoba."
+                ]
+            },
+            {
+                id: 29, type: "html", phase: "Fase 4: Backend, Database & Keamanan Siber", title: "Session & LocalStorage vs Database", duration: "60 Menit",
+                objectives: [
+                    "Sesi murni koding praktis. Menghubungkan Form Isian (Input) HTML ke perintah CREATE (JS) Supabase.",
+                    "Melakukan pencetakan data secara dinamis dari Database langsung ke layar Website (READ)."
+                ],
+                definitions: [
+                    { term: "Dynamic Rendering", desc: "Pencetakan Dinamis. Tidak lagi mengetik elemen tugas secara 'Hard-code' satu per satu di HTML. Kode HTML kerangkanya dibuat 1 saja (sebagai cetakan), lalu dilooping oleh JavaScript sesuai jumlah data asli di kulkas." }
+                ],
+                paragraphs: [
+                    "Ini adalah sprint koding tersulit. Ingatan Logika (If-Else dan Looping) dari Bulan 1 akan kembali diuji secara brutal di sini.",
+                    "Anda harus menangkap nilai teks yang diketik pengguna di kolom input HTML, memasukkan teks tersebut ke dalam kotak JS, dan menyuruh pelayan Supabase membuangnya (CREATE) ke kulkas internet.",
+                    "Sebaliknya, saat memuat halaman, Anda harus memerintah pelayan mengambil (READ) data tersebut. Setelah tiba, Anda Loop array tersebut lalu memaksanya dicetak ke kerangka cetakan HTML. Tetap fokus, Anda dibantu mentor penuh di sesi ini."
+                ],
+                code: `<!DOCTYPE html>\n<html>\n<head>\n  <script src="https://cdn.tailwindcss.com"><\/script>\n</head>\n<body class="bg-slate-50 flex items-center justify-center h-screen p-6">\n\n  <div class="relative bg-gradient-to-br from-navy-800 to-indigo-900 rounded-[2.5rem] p-10 text-center shadow-2xl border border-navy-700 w-full max-w-sm overflow-hidden">\n    <!-- Efek Dekoratif Titik Matrix -->\n    <div class="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg width=\\'20\\' height=\\'20\\' viewBox=\\'0 0 20 20\\' xmlns=\\'http://www.w3.org/2000/svg\\'%3E%3Cg fill=\\'%23ffffff\\' fill-opacity=\\'0.05\\' fill-rule=\\'evenodd\\'%3E%3Ccircle cx=\\'3\\' cy=\\'3\\' r=\\'3\\'/%3E%3Ccircle cx=\\'13\\' cy=\\'13\\' r=\\'3\\'/%3E%3C/g%3E%3C/svg%3E')] opacity-30"></div>\n    \n    <div class="relative z-10">\n      <h2 class="text-4xl mb-4">💻</h2>\n      <h2 class="font-black text-2xl uppercase tracking-widest text-white mb-2">ZONA SPRINT</h2>\n      <p class="text-indigo-200 text-sm font-medium leading-relaxed">Harap tenang. Sedang ada operasi penggabungan organ vital Frontend dan Backend Full-Stack.</p>\n    </div>\n  </div>\n\n</body>\n</html>`,
+                quizzes: [
+                    { q: "Tidak ada kuis teoritis hari ini.", a: "Fokus 100% pada integrasi Supabase dan debugging kode JS jika terjadi layar kosong akibat error." }
+                ],
+                homework: [
+                    "Cara Kerja: Teruskan kodingan integrasi Capstone ini di rumah. Pastikan fitur minimal CRUD berjalan tanpa pesan error fatal di Console (F12)."
+                ]
+            },
+            {
+                id: 30, type: "html", phase: "Fase 4: Backend, Database & Keamanan Siber", title: "Debugging & Berburu Kutu Aplikasi", duration: "60 Menit",
+                objectives: [
+                    "Menguasai seni membaca kode error berwarna merah di dalam Console browser (F12).",
+                    "Tidak mudah panik saat layar tiba-tiba menjadi putih/blank.",
+                    "Melatih kejelian dalam memperbaiki titik koma, salah eja variabel, dan kurung yang hilang."
+                ],
+                definitions: [
+                    { term: "Bug (Kutu)", desc: "Salah Ketik (Typo) Logika. Kesalahan tidak sengaja di dalam kode yang membuat program cacat, berhenti, atau berperilaku aneh. Sebutan ini berasal dari lalat/kutu ngengat sungguhan yang tersangkut di mesin komputer raksasa di zaman dahulu." },
+                    { term: "Debugging", desc: "Pekerjaan Detektif. Membaca jejak pendarahan (Console Log Error) warna merah secara terbalik, mencari tahu baris kode nomor berapa persisnya yang memicu terjadinya ledakan bom logika." }
+                ],
+                paragraphs: [
+                    "Selamat datang di realita pekerjaan programmer! Anda akan menghabiskan 20% waktu Anda untuk menulis kode baru yang menakjubkan, dan 80% sisanya memandangi layar sambil menangis frustrasi mencari kenapa kode Anda tidak bekerja.",
+                    "Saat layar tiba-tiba menjadi kosong (blank), ITU BUKAN AKHIR DUNIA. Jangan merobak ulang semua kodenya. Buka Browser Dev Tools (F12) tab Console. Browser sangat pintar; ia akan memberitahu Anda persis masalahnya: 'Tolong, saya tidak menemukan nama variabel ini di baris 56!'",
+                    "Seni dari Debugging adalah seni kesabaran membaca. 99% kutu (bug) pemula disebabkan oleh kurangnya penutup kurung, kelebihan koma, atau salah membedakan huruf besar dan huruf kecil (case-sensitive)."
+                ],
+                code: `<!DOCTYPE html>\n<html>\n<head>\n  <script src="https://cdn.tailwindcss.com"><\/script>\n</head>\n<body class="bg-slate-900 flex flex-col items-center justify-center h-screen p-6 text-white">\n\n  <div class="w-full max-w-lg p-6 bg-slate-950 border-2 border-red-900/50 rounded-2xl shadow-2xl relative overflow-hidden">\n    <!-- Teks Latar Decor -->\n    <div class="absolute -right-10 -bottom-10 text-9xl text-red-500/5 font-black pointer-events-none">BUG</div>\n    \n    <div class="flex items-center gap-3 mb-4 border-b border-slate-800 pb-4">\n        <div class="w-3 h-3 rounded-full bg-red-500"></div>\n        <h3 class="font-mono text-sm font-bold text-slate-300">Console Log (Simulasi F12)</h3>\n    </div>\n    \n    <div class="font-mono text-xs leading-loose space-y-2">\n        <p class="text-rose-400 bg-red-950/30 p-2 rounded border-l-2 border-red-500">\n            <span class="font-bold">Uncaught ReferenceError:</span> 'tolbol_simpan' is not defined<br>\n            <span class="text-slate-500 pl-4">at script.js:42:15</span>\n        </p>\n        <p class="text-emerald-400 mt-4 px-2 font-medium">\n            // Analisis Detektif:<br>\n            // Kutu ada di file script.js baris ke-42.<br>\n            // Kesalahan: Salah eja (Typo)! Seharusnya 'tombol_simpan' tapi diketik 'tolbol_simpan'.\n        </p>\n    </div>\n  </div>\n\n</body>\n</html>`,
+                quizzes: [
+                    { q: "Apa tindakan pertama yang wajib dilakukan oleh programmer senior saat layarnya tiba-tiba crash atau fungsi web tidak berjalan?", a: "Membuka alat inspeksi Browser (Dev Tools) menekan tombol F12, lalu melihat pesan jejak berdarah (pesan error warna merah) di tab Console. BUKAN panik dan mengacak-acak kode." }
+                ],
+                homework: [
+                    "Cara Kerja: Pancing bug buatan sendiri di proyek Capstone Anda. Cobalah hapus satu tanda kurung tutup pada perintah JavaScript.",
+                    "Cara Kerja: Simpan file, muat ulang web, dan buka Console F12. Bacalah pesan error yang dimunculkan komputer dan pastikan Anda paham pesan yang ia keluhkan."
+                ]
+            },
+            {
+                id: 31, type: "html", phase: "Fase 4: Backend, Database & Keamanan Siber", title: "Polishing & User Feedback", duration: "60 Menit",
+                objectives: [
+                    "Melakukan perbaikan kosmetik dan penyempurnaan alur di detik-detik terakhir sebelum web diluncurkan.",
+                    "Mengamankan kredensial sebelum peluncuran sesungguhnya."
+                ],
+                definitions: [
+                    { term: "Polishing", desc: "Menggosok Batu Akik. Kode dan fitur utama sudah jalan. Saatnya kita menyempurnakan hal-hal kecil tapi krusial: menambahkan animasi lembut (transitions), efek bayangan (shadow), dan merapikan sedikit warna yang tidak pas. Ini yang membedakan web harga murah dengan web premium." }
+                ],
+                paragraphs: [
+                    "Kendaraan web ini sudah memiliki kerangka baja, jok empuk, dan mesin yang mengaum. Sekarang saatnya membawanya ke salon mobil (Polishing).",
+                    "Aplikasi sering kali dinilai kualitas (dan nilai harganya) hanya berdasarkan kemulusan antarmuka dan kerapian ruang kosongnya. Cek ulang: Apakah ada teks yang terlalu nempel dengan pinggiran kotak? (Tambahkan Padding). Apakah tombol sudah melengkung modern? (Tambahkan `rounded-xl` atau `rounded-full`).",
+                    "Dan yang paling penting dari sisi keamanan: Pastikan sekali lagi bahwa kunci Supabase Anda aman tersembunyi di sistem dan file berformat `.env` TIDAK TERDAPAT di folder jejak Git siap upload."
+                ],
+                code: `<!DOCTYPE html>\n<html>\n<head>\n  <script src="https://cdn.tailwindcss.com"><\/script>\n</head>\n<body class="bg-slate-50 flex items-center justify-center h-screen p-6">\n\n  <div class="flex flex-col md:flex-row gap-8 w-full max-w-2xl">\n    \n    <!-- Sebelum Dipoles (Kaku) -->\n    <div class="flex-1 bg-white p-6 border border-slate-300 text-center">\n        <h3 class="font-bold text-slate-800 mb-4 uppercase text-xs">Sebelum Dipoles</h3>\n        <button class="bg-blue-600 text-white p-2">Kirim Pesan</button>\n        <p class="text-xs text-slate-400 mt-4">Kaku, tajam, dan tidak elegan layaknya web lampau.</p>\n    </div>\n    \n    <!-- Setelah Dipoles (Premium Tailwind) -->\n    <div class="flex-1 bg-white p-8 rounded-3xl shadow-xl border border-slate-100 text-center">\n        <h3 class="font-black text-navy-800 mb-6 uppercase tracking-widest text-[10px]">Sesudah Dipoles ✨</h3>\n        <button class="bg-navy-800 text-white font-bold py-3.5 px-8 rounded-full hover:bg-indigo-600 hover:shadow-lg hover:-translate-y-1 transition-all duration-300 shadow-md">\n            Kirim Pesan\n        </button>\n        <p class="text-xs text-slate-500 font-medium mt-6 leading-relaxed">Halus, dinamis (ada transisi gerak naik saat disorot), elegan, dan harga jualnya mahal.</p>\n    </div>\n\n  </div>\n\n</body>\n</html>`,
+                quizzes: [
+                    { q: "Mengapa animasi kecil dan efek transisi lembut (Polishing) penting bagi pengguna?", a: "Karena hal-hal mikrokosmetik (seperti efek hover) memberikan respon bawah sadar kepada pengguna bahwa aplikasi ini berkaliber tinggi, dibuat secara teliti, serta aman untuk digunakan." }
+                ],
+                homework: [
+                    "Cara Kerja: Habiskan waktu meneliti CSS Tailwind. Ubah sudut-sudut kotak Capstone Anda.",
+                    "Cara Kerja: Tambahkan atribut 'transition-all duration-300' pada semua tombol interaktif, lalu buat efek Hover (misal: 'hover:bg-blue-500' atau 'hover:scale-105')."
+                ]
+            },
+            {
+                id: 32, type: "html", phase: "Fase 4: Backend, Database & Keamanan Siber", title: "Deployment Awan (Vercel) & Kelulusan!", duration: "60 Menit",
+                objectives: [
+                    "Menerbangkan (Deploy) file lokal ke dalam mesin server global publik sehingga dapat diakses oleh siapapun melalui tautan (URL).",
+                    "Merayakan penguasaan materi dari pemula (Zero) menjadi Junior Full-Stack Developer berskala Industri (Hero)."
+                ],
+                definitions: [
+                    { term: "Deployment (Deploy)", desc: "Menerbangkan Pesawat Ruang Angkasa. Proses memindahkan/mengunggah paksa folder kodingan yang diam membusuk di dalam hardisk laptop Anda, menaikkannya ke mesin awan (Cloud Server), lalu menyalakannya agar bisa dikunjungi turis seluruh dunia." },
+                    { term: "Vercel / Netlify", desc: "Penyedia Landasan Pacu (Hosting) Modern. Alat luar biasa ini akan memantau repositori GitHub Anda. Kapanpun Anda menekan tombol push ke GitHub, Robot Vercel ini akan menyedot kode baru tersebut dan me-render (merakit ulan) situs publik Anda secara instan dan gratis!" }
+                ],
+                paragraphs: [
+                    "Tibalah kita pada akhir dari perjalanan yang sangat melelahkan dan luar biasa ini. Capstone Project sebagus apapun tidak akan mendapatkan tepuk tangan jika hanya bisa dilihat dari layar monitor kamar Anda sendiri.",
+                    "Kita harus mempublikasikannya (Deploy). Kita akan menghubungkan akun GitHub Anda ke platform layanan hosting bernama Vercel.",
+                    "Konsepnya sangat indah: Begitu akun terhubung, robot Vercel akan menarik seluruh kodingan (Frontend UI, koneksi API, CSS yang sudah dipoles) dan dalam hitungan 15 detik, aplikasi Anda online dengan tautan HTTPS yang bisa Anda pajang di LinkedIn!"
+                ],
+                code: `<!DOCTYPE html>\n<html>\n<head>\n  <script src="https://cdn.tailwindcss.com"><\/script>\n</head>\n<body class="bg-slate-50 flex items-center justify-center h-screen p-6">\n\n  <div class="text-center p-10 bg-white border border-slate-100 rounded-[2.5rem] shadow-2xl relative overflow-hidden w-full max-w-lg">\n    <!-- Pita Penghargaan Atas -->\n    <div class="absolute top-0 left-0 w-full h-4 bg-gradient-to-r from-emerald-400 to-teal-500"></div>\n    \n    <div class="w-20 h-20 bg-emerald-50 rounded-full flex items-center justify-center mx-auto mb-6 shadow-inner border border-emerald-100">\n        <span class="text-4xl text-emerald-500">🎓</span>\n    </div>\n    \n    <h1 class="text-3xl font-black text-navy-900 mb-4 tracking-tight uppercase">GRADUATION!</h1>\n    <p class="text-slate-500 font-medium text-sm leading-relaxed mb-8 px-4">\n        Selamat! Selama 32 Pertemuan penuh dedikasi, Anda telah melampaui fase dari 'Tidak Tahu Apa-Apa' menjadi perakit 'Mesin Logika & Arsitektur Web Interaktif'. <br><br>Gelar dasar keilmuan <strong>Junior Full-Stack Developer</strong> kini menjadi milik Anda secara otentik.\n    </p>\n    \n    <button onclick="alert('Permintaan Mencetak Sertifikat Digital atas nama Profil Anda sedang diproses dan diverifikasi oleh Mentor...')" class="w-full bg-emerald-500 text-white font-black text-sm py-4 rounded-xl hover:bg-emerald-600 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 border-b-4 border-emerald-700 active:border-b-0 active:translate-y-1">\n      KLAIM SERTIFIKAT KELULUSAN\n    </button>\n  </div>\n\n</body>\n</html>`,
+                quizzes: [
+                    { q: "Mengapa kita mendemonstrasikan proses Deployment melalui konektor integrasi Vercel/GitHub, bukannya mengunggah file flashdisk secara manual seperti di zaman purba?", a: "Agar tercipta proses penyelarasan Otomatis! (Continuous Deployment). Setiap kali kita mengedit kesalahan huruf atau mengganti warna pada VS Code di laptop lalu menekan 'git push', robot server otomatis me-rebuild dan memperbarui web yang sedang online tanpa campur tangan dan tanpa waktu putus (downtime)." }
+                ],
+                homework: [
+                    "Cara Kerja: Buka Vercel.com, pilih pendaftaran melalui sambungan akun GitHub Anda.",
+                    "Cara Kerja: Klik tombol 'Add New' -> 'Project'. Lalu tekan tombol (Import) pada repositori Capstone Project karya Anda.",
+                    "Cara Kerja: Tunggu konfeti ledakan 15 detik! Salin URL Vercel yang diberikan secara gratis kepada Anda. Kirim link maha-karya tersebut ke grup WhatsApp keluarga, teman, atau pajang di profil profesional pencarian kerja Anda."
+                ]
+            }
+        ];
+
+        if (!localStorage.getItem('completed_sessions')) {
+            localStorage.setItem('completed_sessions', JSON.stringify([]));
+        }
+        if (!localStorage.getItem('completed_homework')) {
+            localStorage.setItem('completed_homework', JSON.stringify({}));
+        }
+
+        function getCompletedSessions() {
+            return JSON.parse(localStorage.getItem('completed_sessions')) || [];
+        }
+
+        function toggleSessionCompleted(sessionId) {
+            let completed = getCompletedSessions();
+            if (completed.includes(sessionId)) {
+                completed = completed.filter(id => id !== sessionId);
+            } else {
+                completed.push(sessionId);
+            }
+            localStorage.setItem('completed_sessions', JSON.stringify(completed));
+            renderSidebar();
+            updateGlobalProgressIndicator();
+            renderActiveSession(sessionId);
+        }
+
+        function isSessionCompleted(sessionId) {
+            return getCompletedSessions().includes(sessionId);
+        }
+
+        function getCompletedHomework() {
+            return JSON.parse(localStorage.getItem('completed_homework')) || {};
+        }
+
+        function toggleHomeworkItem(sessionId, index) {
+            let hw = getCompletedHomework();
+            const key = `${sessionId}-${index}`;
+            hw[key] = !hw[key];
+            localStorage.setItem('completed_homework', JSON.stringify(hw));
+            renderActiveSession(sessionId);
+        }
+
+        function isHomeworkCompleted(sessionId, index) {
+            return !!getCompletedHomework()[`${sessionId}-${index}`];
+        }
+
+        function updateGlobalProgressIndicator() {
+            const completedCount = getCompletedSessions().length;
+            const pct = Math.round((completedCount / TOTAL_SESSIONS) * 100);
+            const el = document.getElementById('global-progress');
+            if (el) {
+                el.innerText = `${pct}% Selesai (${completedCount}/${TOTAL_SESSIONS} Pertemuan)`;
+            }
+        }
+
+        let pyodideInstance = null;
+        let isPyodideLoading = false;
+
+        async function initPyodide() {
+            if (pyodideInstance) return pyodideInstance;
+            if (isPyodideLoading) return null;
+            
+            isPyodideLoading = true;
+            
+            const statusElements = document.querySelectorAll('.playground-status');
+            statusElements.forEach(el => {
+                el.innerHTML = `<span class="inline-flex items-center gap-2 text-amber-500 font-medium text-xs">
+                    <svg class="animate-spin h-3 w-3" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                    Menyiapkan mesin Python di browser Anda (mohon tunggu sebentar)...
+                </span>`;
+            });
+
+            try {
+                pyodideInstance = await loadPyodide();
+                statusElements.forEach(el => {
+                    el.innerHTML = `<span class="text-emerald-600 font-semibold flex items-center gap-1 text-xs">✓ Mesin Python Siap Dijalankan</span>`;
+                });
+                
+                const runBtns = document.querySelectorAll('.run-code-btn');
+                runBtns.forEach(btn => btn.removeAttribute('disabled'));
+            } catch (error) {
+                console.error("Pyodide load failed", error);
+                statusElements.forEach(el => {
+                    el.innerHTML = `<span class="text-red-500 font-semibold text-xs">❌ Gagal memuat compiler. Mohon muat ulang halaman.</span>`;
+                });
+            } finally {
+                isPyodideLoading = false;
+            }
+            return pyodideInstance;
+        }
+
+        async function runPython(sessionId) {
+            const outputArea = document.getElementById(`output-${sessionId}`);
+            // Catch value carefully to prevent crashes
+            let codeEditorValue = '';
+            if (window.cmEditors && window.cmEditors[sessionId]) {
+                codeEditorValue = window.cmEditors[sessionId].getValue();
+            } else {
+                codeEditorValue = document.getElementById(`editor-${sessionId}`).value;
+            }
+
+            outputArea.innerText = "Mengeksekusi program...";
+            outputArea.className = "flex-1 bg-slate-950 text-slate-400 font-mono text-xs sm:text-sm p-4 rounded-xl border border-slate-800/60 overflow-y-auto whitespace-pre-wrap";
+
+            try {
+                const py = await initPyodide();
+                if (!py) {
+                    outputArea.innerText = "Mesin Python masih disiapkan. Tunggu beberapa detik lalu klik jalankan kembali.";
+                    outputArea.classList.add("text-amber-400");
+                    return;
+                }
+
+                await py.runPythonAsync(`
+import sys
+import io
+sys.stdout = io.StringIO()
+                `);
+
+                await py.runPythonAsync(codeEditorValue);
+                const stdoutOutput = await py.runPythonAsync("sys.stdout.getvalue()");
+                
+                outputArea.innerText = stdoutOutput || "(Program selesai tanpa luaran cetak)";
+                outputArea.classList.add("text-emerald-400");
+            } catch (err) {
+                outputArea.innerText = `ERROR PROGRAM:\n------------------\n${err.message}`;
+                outputArea.classList.add("text-red-500");
+            }
+        }
+
+        function runHTML(sessionId) {
+            let editorValue = '';
+            // Safe checking for CodeMirror instance values
+            if (window.cmEditors && window.cmEditors[sessionId]) {
+                editorValue = window.cmEditors[sessionId].getValue();
+            } else {
+                const textarea = document.getElementById(`editor-${sessionId}`);
+                if(textarea) {
+                    editorValue = textarea.value;
+                }
+            }
+
+            const previewFrame = document.getElementById(`output-html-${sessionId}`);
+            if (previewFrame) {
+                // Dynamically injecting code as an iframe source document without refreshing the entire page
+                previewFrame.srcdoc = editorValue;
+            }
+        }
+
+        function getActiveSessionId() {
+            const hash = window.location.hash;
+            if (hash && hash.startsWith('#pertemuan-')) {
+                const id = parseInt(hash.replace('#pertemuan-', ''), 10);
+                if (id >= 1 && id <= TOTAL_SESSIONS) return id;
+            }
+            return 1; 
+        }
+
+        function navigateToSession(id) {
+            window.location.hash = `#pertemuan-${id}`;
+            renderActiveSession(id);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            sidebar.classList.add('-translate-x-full');
+            overlay.classList.add('hidden');
+        }
+
+        function toggleMobileSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            if (sidebar.classList.contains('-translate-x-full')) {
+                sidebar.classList.remove('-translate-x-full');
+                overlay.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.add('hidden');
+            }
+        }
+
+        function renderSidebar() {
+            const nav = document.getElementById('sidebar-nav');
+            const activeId = getActiveSessionId();
+            nav.innerHTML = '';
+
+            const phases = {};
+            SESSIONS_DATA.forEach(session => {
+                if (!phases[session.phase]) {
+                    phases[session.phase] = [];
+                }
+                phases[session.phase].push(session);
+            });
+
+            for (const [phaseName, sessions] of Object.entries(phases)) {
+                const phaseContainer = document.createElement('div');
+                phaseContainer.className = "space-y-2";
+                
+                const phaseTitle = document.createElement('h4');
+                phaseTitle.className = "text-[10px] font-bold text-navy-800/60 uppercase tracking-widest pl-2 mb-2";
+                phaseTitle.innerText = phaseName;
+                phaseContainer.appendChild(phaseTitle);
+
+                const itemsList = document.createElement('div');
+                itemsList.className = "flex flex-col gap-1";
+
+                sessions.forEach(session => {
+                    const isActive = session.id === activeId;
+                    const isDone = isSessionCompleted(session.id);
+                    
+                    const btn = document.createElement('button');
+                    btn.onclick = () => navigateToSession(session.id);
+                    
+                    let itemClass = "w-full flex items-center justify-between p-2.5 rounded-xl transition-all duration-200 text-left text-xs group ";
+                    if (isActive) {
+                        itemClass += "bg-navy-800 text-white font-bold shadow-md shadow-navy-800/20";
+                    } else {
+                        itemClass += "text-slate-600 hover:bg-slate-100 hover:text-navy-800 font-medium";
+                    }
+                    btn.className = itemClass;
+
+                    const flexLeft = document.createElement('div');
+                    flexLeft.className = "flex items-center gap-2 truncate";
+
+                    const checkmarkSpan = document.createElement('span');
+                    checkmarkSpan.className = `shrink-0 flex items-center justify-center w-4 h-4 rounded-full ${isDone ? 'bg-emerald-500 text-white border-none' : 'border border-slate-300 text-slate-300 bg-slate-50'} transition-all`;
+                    checkmarkSpan.innerHTML = '<svg class="w-2.5 h-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>';
+                    
+                    const textSpan = document.createElement('span');
+                    textSpan.className = "truncate";
+                    textSpan.innerText = `${session.id}. ${session.title.split(' (')[0]}`;
+
+                    flexLeft.appendChild(checkmarkSpan);
+                    flexLeft.appendChild(textSpan);
+
+                    const numberBadge = document.createElement('span');
+                    numberBadge.className = `text-[10px] font-bold ${isActive ? 'text-navy-200' : 'text-slate-400 group-hover:text-navy-600'}`;
+                    numberBadge.innerText = `#${session.id}`;
+
+                    btn.appendChild(flexLeft);
+                    btn.appendChild(numberBadge);
+                    itemsList.appendChild(btn);
+                });
+
+                phaseContainer.appendChild(itemsList);
+                nav.appendChild(phaseContainer);
+            }
+        }
+
+        function renderActiveSession(sessionId) {
+            const container = document.getElementById('session-container');
+            const s = SESSIONS_DATA.find(item => item.id === sessionId);
+            if (!s) return;
+
+            const isCompleted = isSessionCompleted(s.id);
+            const totalHw = s.homework.length;
+            let checkedHwCount = 0;
+            s.homework.forEach((_, idx) => {
+                if (isHomeworkCompleted(s.id, idx)) checkedHwCount++;
+            });
+
+            const prevBtn = s.id > 1 ? `<button onclick="navigateToSession(${s.id - 1})" class="flex items-center gap-2 px-5 py-2.5 border border-slate-200 text-slate-600 rounded-xl hover:bg-slate-50 transition-colors text-sm font-semibold">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                Sebelumnya
+            </button>` : '<div></div>';
+
+            const nextBtn = s.id < TOTAL_SESSIONS ? `<button onclick="navigateToSession(${s.id + 1})" class="flex items-center gap-2 px-5 py-2.5 bg-navy-800 text-white rounded-xl hover:bg-navy-900 transition-all text-sm font-semibold shadow-md shadow-navy-800/10 hover:shadow-lg">
+                Selanjutnya
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+            </button>` : '<div></div>';
+
+            let dynamicFlowchartHTML = '';
+            if (s.diagrams && s.diagrams.length > 0) {
+                dynamicFlowchartHTML = `
+                    <div class="space-y-6">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"></path></svg>
+                            Visualisasi Alur Kerja
+                        </h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            ${s.diagrams.map(diag => `
+                                <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-4 hover:border-navy-200 transition-colors">
+                                    <h4 class="text-xs font-bold uppercase text-navy-800 tracking-wide">${diag.title}</h4>
+                                    <div class="flex flex-col gap-3">
+                                        ${diag.nodes.map((node, nIdx) => `
+                                            <div class="flex items-center gap-3">
+                                                <div class="w-6 h-6 rounded-full bg-navy-50 text-navy-800 text-xs font-bold flex items-center justify-center border border-navy-100 shrink-0 shadow-sm">${nIdx + 1}</div>
+                                                <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-100 flex-1">
+                                                    <p class="text-xs font-bold text-slate-700">${node.label}</p>
+                                                    <p class="text-[10px] text-slate-500">${node.desc}</p>
+                                                </div>
+                                            </div>
+                                            ${nIdx < diag.nodes.length - 1 ? `
+                                                <div class="flex justify-start pl-3">
+                                                    <svg class="w-3.5 h-3.5 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 13l-7 7-7-7"></path></svg>
+                                                </div>
+                                            ` : ''}
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            let playgroundHTML = '';
+            if (s.type === 'python') {
+                playgroundHTML = `
+                    <section class="grid grid-cols-1 xl:grid-cols-2 gap-6 items-stretch">
+                        <div class="bg-slate-900 rounded-2xl border border-slate-800 shadow-xl flex flex-col overflow-hidden min-h-[380px]">
+                            <div class="bg-slate-950/80 px-5 py-3 border-b border-slate-800 flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <span class="flex gap-1.5">
+                                        <span class="w-3 h-3 rounded-full bg-[#FF5F56]"></span>
+                                        <span class="w-3 h-3 rounded-full bg-[#FFBD2E]"></span>
+                                        <span class="w-3 h-3 rounded-full bg-[#27C93F]"></span>
+                                    </span>
+                                    <span class="text-slate-400 font-mono text-xs ml-2 select-none">skale_sandbox.py</span>
+                                </div>
+                                <button onclick="runPython(${s.id})" class="run-code-btn px-4 py-1.5 bg-emerald-600 text-white font-bold rounded-lg text-xs hover:bg-emerald-500 transition-colors shadow-md shadow-emerald-600/10 flex items-center gap-1" ${!pyodideInstance ? 'disabled' : ''}>
+                                    <svg class="w-3 h-3" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"></path></svg>
+                                    Jalankan Kode
+                                </button>
+                            </div>
+                            <div class="flex-1 relative flex flex-col">
+                                <textarea id="editor-${s.id}" class="hidden">${s.code}</textarea>
+                            </div>
+                            <div class="playground-status bg-slate-950 px-5 py-2 border-t border-slate-800 text-[11px] text-slate-500 mt-2 select-none">
+                                ${pyodideInstance ? '<span class="text-emerald-600 font-semibold">✓ Mesin Python Siap Dijalankan</span>' : '<span class="text-slate-500">Menghubungkan compiler... Klik tombol jalankan untuk memulai</span>'}
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-900 rounded-2xl border border-slate-800 shadow-xl flex flex-col overflow-hidden min-h-[380px]">
+                            <div class="bg-slate-950/80 px-5 py-3 border-b border-slate-800 flex items-center justify-between">
+                                <span class="text-slate-400 font-mono text-xs select-none">Console Output</span>
+                                <button onclick="document.getElementById('output-${s.id}').innerText = '...'" class="text-slate-500 hover:text-slate-300 transition-colors text-xs flex items-center gap-1">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                    Bersihkan
+                                </button>
+                            </div>
+                            <div class="flex-1 p-0 flex flex-col bg-slate-950">
+                                <pre id="output-${s.id}" class="flex-1 text-slate-400 font-mono text-[13px] p-5 overflow-y-auto whitespace-pre-wrap">Hasil output program kamu akan langsung tercetak di sini...</pre>
+                            </div>
+                        </div>
+                    </section>
+                `;
+            } else {
+                playgroundHTML = `
+                    <section class="grid grid-cols-1 xl:grid-cols-2 gap-6 items-stretch">
+                        <div class="bg-slate-900 rounded-2xl border border-slate-800 shadow-xl flex flex-col overflow-hidden min-h-[380px]">
+                            <div class="bg-slate-950/80 px-5 py-3 border-b border-slate-800 flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <span class="flex gap-1.5">
+                                        <span class="w-3 h-3 rounded-full bg-[#FF5F56]"></span>
+                                        <span class="w-3 h-3 rounded-full bg-[#FFBD2E]"></span>
+                                        <span class="w-3 h-3 rounded-full bg-[#27C93F]"></span>
+                                    </span>
+                                    <span class="text-slate-400 font-mono text-xs ml-2 select-none">index.html</span>
+                                </div>
+                                <button onclick="runHTML(${s.id})" class="px-4 py-1.5 bg-indigo-600 text-white font-bold rounded-lg text-xs hover:bg-indigo-500 transition-colors shadow-md shadow-indigo-600/10 flex items-center gap-1">
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                                    Render Ulang
+                                </button>
+                            </div>
+                            <div class="flex-1 relative flex flex-col">
+                                <textarea id="editor-${s.id}" class="hidden">${s.code}</textarea>
+                            </div>
+                            <div class="bg-slate-950 px-5 py-2 border-t border-slate-800 text-[11px] text-slate-500 mt-2 select-none">
+                                <span class="text-indigo-400 font-semibold">⚡ Mesin Web Preview Aktif (Auto-Render)</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl border border-slate-200 shadow-xl flex flex-col overflow-hidden min-h-[380px]">
+                            <div class="bg-slate-100 px-5 py-3 border-b border-slate-200 flex items-center justify-between">
+                                <span class="text-slate-600 font-mono text-xs font-bold select-none flex items-center gap-2">
+                                    <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path></svg>
+                                    Live Web Preview
+                                </span>
+                                <span class="text-[10px] bg-slate-200 text-slate-700 px-2 py-0.5 rounded-full font-bold">127.0.0.1:5500</span>
+                            </div>
+                            <div class="flex-1 p-0 flex">
+                                <iframe id="output-html-${s.id}" class="w-full h-full bg-white border-0" srcdoc=""></iframe>
+                            </div>
+                        </div>
+                    </section>
+                `;
+            }
+
+            container.innerHTML = `
+                <div class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
+                    <div class="space-y-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="bg-navy-50 text-navy-800 text-[10px] font-bold px-3 py-1.5 rounded-full border border-navy-100 uppercase tracking-wide shadow-sm">${s.phase}</span>
+                            <span class="bg-slate-50 text-slate-600 text-xs font-semibold px-2.5 py-1.5 rounded-full border border-slate-200">Pertemuan ${s.id}</span>
+                            <span class="text-xs text-slate-500 font-medium flex items-center gap-1">
+                                <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                ${s.duration}
+                            </span>
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-bold text-navy-800 tracking-tight pt-1">${s.title}</h2>
+                    </div>
+                    
+                    <button onclick="toggleSessionCompleted(${s.id})" class="inline-flex items-center gap-2.5 px-5 py-3 rounded-xl text-xs font-bold transition-all duration-200 shrink-0 ${isCompleted ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/20' : 'bg-navy-800 text-white hover:bg-navy-900 shadow-md' }">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"></path></svg>
+                        ${isCompleted ? 'Materi Diselesaikan' : 'Tandai Selesai'}
+                    </button>
+                </div>
+
+                <section class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-4 flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138z"></path></svg>
+                        Target Pembelajaran
+                    </h3>
+                    <ul class="space-y-3">
+                        ${s.objectives.map(obj => `
+                            <li class="flex items-start gap-3 text-slate-700 text-sm leading-relaxed">
+                                <span class="w-1.5 h-1.5 rounded-full bg-navy-800 mt-2 shrink-0"></span>
+                                <span>${obj}</span>
+                            </li>
+                        `).join('')}
+                    </ul>
+                </section>
+
+                <section class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-5 flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path></svg>
+                        Materi Utama
+                    </h3>
+                    <div class="space-y-4 text-slate-600 text-sm leading-relaxed">
+                        ${s.paragraphs.map(p => `<p>${p}</p>`).join('')}
+                    </div>
+                </section>
+
+                ${dynamicFlowchartHTML}
+
+                <section class="space-y-4">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+                        Kamus Istilah Pemula
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        ${s.definitions.map(def => `
+                            <div class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-md hover:border-navy-200 transition-all">
+                                <h4 class="text-sm font-bold text-navy-800 mb-1.5 flex items-center gap-2">
+                                    <span class="w-1.5 h-1.5 rounded-full bg-navy-500"></span>
+                                    ${def.term}
+                                </h4>
+                                <p class="text-xs text-slate-500 leading-relaxed font-normal">${def.desc}</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </section>
+
+                ${playgroundHTML}
+
+                <section class="space-y-4">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        Mini Kuis Evaluasi
+                    </h3>
+                    <div class="space-y-3">
+                        ${s.quizzes.map((quiz, idx) => `
+                            <div class="bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden">
+                                <button onclick="toggleQuizAnswer(${s.id}, ${idx})" class="w-full flex items-center justify-between p-4 text-left text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors gap-4">
+                                    <span>${idx + 1}. ${quiz.q}</span>
+                                    <svg id="quiz-icon-${s.id}-${idx}" class="w-4 h-4 text-slate-400 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+                                </button>
+                                <div id="quiz-answer-${s.id}-${idx}" class="hidden p-4 bg-emerald-50 border-t border-emerald-100 text-xs sm:text-sm text-emerald-800 leading-relaxed font-normal shadow-inner">
+                                    <strong>Jawaban:</strong><br/>
+                                    ${quiz.a}
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </section>
+
+                <section class="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200/80 shadow-sm">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-5 pb-5 border-b border-slate-100 gap-4">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"></path></svg>
+                            Penugasan / Eksplorasi Mandiri
+                        </h3>
+                        <span class="text-[10px] sm:text-xs bg-navy-50 text-navy-800 font-bold px-3 py-1.5 rounded-full border border-navy-100 shadow-sm">${checkedHwCount}/${totalHw} Misi Selesai</span>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        ${s.homework.map((hwItem, idx) => {
+                            const isHwDone = isHomeworkCompleted(s.id, idx);
+                            return `
+                                <div class="flex items-start gap-4 p-4 rounded-xl border border-slate-100 transition-all ${isHwDone ? 'bg-emerald-50/50 border-emerald-200' : 'bg-slate-50 hover:bg-slate-100'}">
+                                    <button onclick="toggleHomeworkItem(${s.id}, ${idx})" class="mt-0.5 w-6 h-6 rounded border-2 ${isHwDone ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 hover:border-navy-500 bg-white'} flex items-center justify-center shrink-0 transition-colors shadow-sm">
+                                        ${isHwDone ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"></path></svg>' : ''}
+                                    </button>
+                                    <div class="text-xs sm:text-sm text-slate-600 leading-relaxed flex-1 ${isHwDone ? 'line-through text-slate-400' : ''}">
+                                        ${hwItem}
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </section>
+
+                <div class="flex items-center justify-between pt-4 border-t border-slate-200">
+                    ${prevBtn}
+                    ${nextBtn}
+                </div>
+            `;
+
+            setTimeout(() => {
+                const textarea = document.getElementById(`editor-${s.id}`);
+                if (textarea) {
+                    const cmMode = s.type === 'python' ? 'python' : 'htmlmixed';
+                    const cm = CodeMirror.fromTextArea(textarea, {
+                        mode: cmMode,
+                        theme: 'dracula',
+                        lineNumbers: true,
+                        lineWrapping: true,
+                        tabSize: 4,
+                        indentUnit: 4,
+                        autoCloseBrackets: true,
+                        matchBrackets: true
+                    });
+                    
+                    window.cmEditors[s.id] = cm;
+
+                    if (s.type === 'html') {
+                        // Automatically update the iframe when CodeMirror changes
+                        cm.on("change", () => runHTML(s.id));
+                        runHTML(s.id); 
+                    } else if (s.type === 'python') {
+                        initPyodide();
+                    }
+                }
+            }, 100); // slight delay ensures textareas are in DOM
+        }
+
+        function toggleQuizAnswer(sessionId, quizIndex) {
+            const el = document.getElementById(`quiz-answer-${sessionId}-${quizIndex}`);
+            const icon = document.getElementById(`quiz-icon-${sessionId}-${quizIndex}`);
+            if (el.classList.contains('hidden')) {
+                el.classList.remove('hidden');
+                icon.classList.add('rotate-180');
+            } else {
+                el.classList.add('hidden');
+                icon.classList.remove('rotate-180');
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderSidebar();
+            updateGlobalProgressIndicator();
+            renderActiveSession(getActiveSessionId());
+        });
+
+        window.addEventListener('hashchange', () => {
+            renderSidebar();
+            renderActiveSession(getActiveSessionId());
+        });
+    </script>
+</body>
+</html>
